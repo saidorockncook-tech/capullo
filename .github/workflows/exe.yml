@@ -1,0 +1,115 @@
+name: Garson programi (exe)
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/exe.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Program dosyalarini hazirla
+        shell: bash
+        run: |
+          mkdir -p uygulama/build
+          cp garson-icon-512.png uygulama/build/icon.png
+          cd uygulama
+
+          cat > package.json <<'JSON'
+          {
+            "name": "capullo-garson",
+            "version": "1.0.${{ github.run_number }}",
+            "description": "Capullo garson ekrani",
+            "author": "Capullo Coffee",
+            "main": "main.js",
+            "build": {
+              "appId": "com.capullo.garson",
+              "productName": "Capullo Garson",
+              "files": ["main.js", "package.json"],
+              "win": { "target": "nsis", "icon": "build/icon.png" },
+              "nsis": {
+                "oneClick": true,
+                "createDesktopShortcut": "always",
+                "artifactName": "Capullo-Garson-Kurulum.exe"
+              }
+            }
+          }
+          JSON
+
+          cat > main.js <<'JS'
+          const { app, BrowserWindow, Menu, shell } = require("electron");
+
+          // Sayfa GitHub'dan gelir: garson.html guncellenince program da guncellenir
+          const PAGE = "https://saidorockncook-tech.github.io/capullo/garson.html";
+          let win = null;
+
+          function createWindow() {
+            win = new BrowserWindow({
+              width: 1400,
+              height: 900,
+              backgroundColor: "#0e1014",
+              title: "Capullo Garson",
+              webPreferences: {
+                autoplayPolicy: "no-user-gesture-required", // siparis sesi tiklamadan calsin
+                backgroundThrottling: false                 // pencere arkadayken de yenilensin
+              }
+            });
+            win.maximize();
+
+            const load = () => win.loadURL(PAGE, { extraHeaders: "pragma: no-cache\n" }).catch(() => {});
+
+            // Internet yoksa 5 saniyede bir tekrar dener
+            win.webContents.on("did-fail-load", (e, code, desc, url, isMainFrame) => {
+              if (isMainFrame && code !== -3) setTimeout(() => { if (win) load(); }, 5000);
+            });
+
+            // Program yalnizca garson sayfasinda kalir
+            win.webContents.on("will-navigate", (e, url) => {
+              if (!url.startsWith(PAGE)) e.preventDefault();
+            });
+            win.webContents.setWindowOpenHandler(({ url }) => {
+              if (url.startsWith("https://")) shell.openExternal(url);
+              return { action: "deny" };
+            });
+
+            // F5: sayfayi onbelleksiz yeniler, F11: tam ekran
+            win.webContents.on("before-input-event", (e, input) => {
+              if (input.type !== "keyDown") return;
+              if (input.key === "F5") { e.preventDefault(); win.webContents.reloadIgnoringCache(); }
+              if (input.key === "F11") { e.preventDefault(); win.setFullScreen(!win.isFullScreen()); }
+            });
+
+            win.on("closed", () => { win = null; });
+            load();
+          }
+
+          // Program ikinci kez acilirsa yeni pencere yerine mevcut olani one getirir
+          if (!app.requestSingleInstanceLock()) app.quit();
+          else {
+            app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+            app.whenReady().then(() => { Menu.setApplicationMenu(null); createWindow(); });
+            app.on("window-all-closed", () => app.quit());
+          }
+          JS
+
+          npm install --save-dev electron@latest electron-builder@latest
+
+      - name: exe olustur
+        shell: bash
+        working-directory: uygulama
+        run: npx electron-builder --win --publish never
+
+      - name: Indirme sayfasina koy
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.0.${{ github.run_number }}-${{ github.run_attempt }}" uygulama/dist/Capullo-Garson-Kurulum.exe --title "Capullo Garson" --notes "Windows kurulum dosyasi" --latest
