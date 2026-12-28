@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Capullo — Garson Paneli</title>
+  <link rel="manifest" href="garson.webmanifest" />
+  <link rel="icon" href="garson-icon-192.png" />
+  <meta name="theme-color" content="#0e1014" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #0e1014; --card: #171a21; --card-2: #1f242e; --text: #f5f6f8; --muted: #9aa3b2; --accent: #f59e0b; --ok: #10b981; --border: #2a303c; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    main { max-width: 640px; margin: 0 auto; padding: 16px; }
+    [hidden] { display: none !important; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: var(--card-2); color: var(--accent); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 13px; }
+    button { border: 0; border-radius: 11px; padding: 9px 12px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    input { width: 100%; margin-top: 8px; padding: 10px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 16px; }
+    #tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    #tabs button { flex: 1; background: var(--card-2); color: var(--muted); border: 1px solid var(--border); }
+    #tabs button.active { background: var(--accent); color: #111; border-color: var(--accent); }
+    .btn-ok { background: var(--ok); color: #05261c; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .order { border-left: 4px solid var(--accent); overflow-wrap: anywhere; }
+    .order.prep { border-left-color: #38bdf8; }
+    .order.done { border-left-color: var(--ok); opacity: 0.65; }
+    .actions { justify-content: flex-start; margin-top: 10px; }
+    .big { font-size: 28px; font-weight: 800; }
+    .choice { display: block; width: 100%; text-align: left; padding: 24px 18px; margin-bottom: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; color: var(--text); font-size: 19px; }
+    .choice small { display: block; margin-top: 6px; font-size: 13px; font-weight: 400; color: var(--muted); }
+    .back { margin-bottom: 12px; }
+    .flash { animation: flashIn 0.9s ease; }
+    @keyframes flashIn { 0% { background: #3b2a0d; } 100% { background: var(--card); } }
+
+    /* Bilgisayar ekranı düzeni */
+    main { max-width: 1600px; padding: 24px 32px; }
+    body { font-size: 17px; }
+    button { font-size: 15px; padding: 11px 18px; }
+    .muted { font-size: 14px; }
+    .pill { font-size: 13px; }
+
+    #topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; min-height: 76px; }
+    #backSlot { grid-column: 1; justify-self: start; }
+    #titleBox { grid-column: 2; text-align: center; }
+    #toolbar { grid-column: 3; justify-self: end; }
+
+    #nowBlock { color: #fff; margin: 8px 4px 20px; text-align: center; }
+    #todayDate { font-size: 22px; font-weight: 600; }
+    #clock { font-size: 72px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    #loginForm { max-width: 420px; margin: 48px auto; }
+
+    /* Tüm paneller aynı genişlikte ve ortada */
+    #home, #tabs, #dayBar, #menuPanel, #reportPanel { max-width: 1100px; margin-left: auto; margin-right: auto; }
+    #home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
+    #home .choice { margin: 0; padding: 56px 32px; font-size: 28px; text-align: center; }
+    #home .choice small { font-size: 16px; margin-top: 10px; }
+    #tabs { justify-content: center; margin-bottom: 20px; }
+    #tabs button { flex: 0 0 260px; }
+
+    #dayBar { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 20px; }
+    #corner { position: relative; z-index: 20; }
+    .picker { position: absolute; top: 0; left: 0; }
+    .calBtn { display: flex; padding: 16px 22px; border-radius: 16px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+    .calendar { position: absolute; top: 90px; left: 0; z-index: 20; width: min(480px, calc(100vw - 32px)); margin: 0; padding: 20px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+    .calTitle { font-size: 22px; }
+    .calNav { font-size: 28px; line-height: 1; width: 56px; height: 52px; padding: 0; }
+    .calGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 16px 0; text-align: center; }
+    .calGrid span { color: var(--muted); font-size: 14px; font-weight: 600; }
+    .calGrid button { height: 52px; padding: 0; font-size: 19px; background: var(--card-2); color: var(--text); border: 2px solid transparent; }
+    .calGrid button.today { border-color: var(--accent); }
+    .calGrid button.selected { background: var(--accent); color: #111; }
+    .calGrid button:disabled { opacity: 0.25; cursor: default; }
+    .calToday { width: 100%; font-size: 17px; }
+
+    #ordersList { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+    #ordersList > .card { margin: 0; width: 356px; }
+    #ordersList > .card.muted { width: 100%; text-align: center; }
+
+    #menuSearchRow { display: flex; gap: 10px; margin-bottom: 14px; }
+    #menuSearch { flex: 1; min-width: 0; margin: 0; padding: 14px 18px; font-size: 18px; border-radius: 14px; }
+    #newItemBtn { display: flex; align-items: center; justify-content: center; width: 60px; flex: 0 0 60px; padding: 0; border-radius: 14px; background: var(--card-2); color: var(--accent); border: 1px solid var(--border); }
+    #newItemBtn[aria-expanded="true"] { background: var(--accent); color: #111; }
+    #itemIngredients { grid-column: 1 / 4; }
+    #itemPrice { grid-column: span 2; }
+    #menuCategories { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 12px; }
+    #menuCategories button { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    #menuCategories button.active { background: var(--accent); color: #111; border-color: var(--accent); }
+    #itemForm { display: grid; grid-template-columns: 1.3fr 2fr 1fr auto; align-items: center; column-gap: 12px; padding: 20px; }
+    #formTitle { grid-column: 1 / -1; text-align: center; }
+    #itemForm .actions { margin-top: 8px; flex-wrap: nowrap; }
+    #menuList { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 8px; }
+    #menuList > .card { margin: 0; width: 356px; display: flex; flex-direction: column; text-align: center; }
+    #menuList > .card .row { justify-content: center; }
+    #menuList > .card > .muted { flex: 1; margin-top: 8px; }
+
+    #reportHead { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 20px; }
+    #reportHead > strong:first-child { font-size: 22px; }
+    #reportBody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    #reportBody > .card { margin: 0; padding: 24px; }
+    #reportBody > .summary { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; text-align: center; }
+    #reportBody .big { font-size: 56px; }
+    #ratingBody > .card { margin-top: 16px; padding: 24px; }
+    .rating { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 12px 4px; border-top: 1px solid var(--border); }
+    .ratingStars { color: var(--accent); letter-spacing: 2px; }
+    .ratingText { width: 100%; overflow-wrap: anywhere; }
+    .topTitle { display: block; text-align: center; font-size: 20px; margin-bottom: 8px; }
+    .topRow { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 4px; border-top: 1px solid var(--border); }
+    .rank { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; background: var(--card-2); color: var(--accent); }
+    .topRow:first-of-type .rank { background: var(--accent); color: #111; }
+    .topName { font-weight: 600; font-size: 18px; overflow-wrap: anywhere; }
+    .topQty { font-weight: 800; font-size: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 800px) {
+      main { padding: 16px; }
+      #topbar { grid-template-columns: auto 1fr; }
+      #titleBox { grid-column: 2; }
+      #toolbar { grid-column: 1 / -1; justify-self: center; }
+      #clock { font-size: 52px; }
+      #home, #reportBody, #itemForm { grid-template-columns: 1fr; }
+      #itemIngredients, #itemPrice { grid-column: auto; }
+      #ordersList > .card, #menuList > .card { width: 100%; }
+      .picker { position: relative; margin-bottom: 12px; }
+      #tabs button { flex: 1; }
+    }
+    /* Sipariş kartı: her ürün ayrı satırda */
+    #ordersList > .order { display: flex; flex-direction: column; padding: 18px; font-family: "Poppins", system-ui, sans-serif; }
+    .order * { font-family: "Poppins", system-ui, sans-serif; }
+    .order .row > strong { font-size: 19px; font-weight: 700; }
+    .items { list-style: none; margin: 12px 0 0; padding: 0; }
+    .items li { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 11px 0; border-top: 1px solid var(--border); font-size: 21px; font-weight: 600; line-height: 1.3; }
+    .items .qty { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 10px; background: var(--accent); color: #111; font-size: 20px; font-weight: 800; }
+    .note { margin: 4px 0 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--accent); background: rgba(245,158,11,.14); font-size: 17px; font-weight: 600; }
+    .total { display: flex; justify-content: space-between; margin-top: auto; padding: 12px 0; border-top: 2px solid var(--border); font-size: 16px; color: var(--muted); }
+    .total strong { color: var(--text); font-size: 20px; }
+    .actions button { flex: 1; padding: 13px; font-size: 15px; }
+    .btn-cancel { margin-top: 10px; padding: 11px; font-size: 14px; background: transparent; color: #f87171; border: 1px solid #f87171; }
+    #installBtn { display: block; margin: 24px auto 0; padding: 14px 24px; font-size: 16px; }
+    #installBtn[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="card" id="topbar">
+      <div id="backSlot"><button type="button" class="btn-ghost" id="backBtn" hidden>← Geri</button></div>
+      <div id="titleBox">
+        <strong style="letter-spacing:0.12em;">CAPULLO · GARSON EKRANI</strong>
+        <div class="muted" id="statusLine">Bağlanıyor…</div>
+      </div>
+      <div class="row" id="toolbar" style="gap:8px;" hidden>
+        <span class="pill" id="activeBadge">0 Aktif</span>
+        <button class="btn-ghost" id="refreshBtn">Yenile</button>
+        <button class="btn-ghost" id="logoutBtn">Çıkış</button>
+      </div>
+    </div>
+
+    <div id="corner">
+      <div class="picker" id="orderPicker" hidden></div>
+      <div class="picker" id="reportPicker" hidden></div>
+    </div>
+
+    <div id="nowBlock" hidden>
+      <div id="todayDate"></div>
+      <div id="clock"></div>
+    </div>
+
+    <form class="card" id="loginForm" hidden>
+      <strong>Personel girişi</strong>
+      <input id="email" type="email" placeholder="E-posta" autocomplete="username" required />
+      <input id="password" type="password" placeholder="Şifre" autocomplete="current-password" required />
+      <button class="btn-ok" style="margin-top:10px;">Giriş yap</button>
+    </form>
+
+    <div id="home" hidden>
+      <button type="button" class="choice" id="goOrders">🧾 Siparişler<small id="homeOrdersInfo">Aktif ve teslim edilen siparişler</small></button>
+      <button type="button" class="choice" id="goManage">⚙️ Menü ve Rapor<small>Ürünleri yönet, gün sonu raporunu gör</small></button>
+    </div>
+
+    <div id="tabs" hidden>
+      <button type="button" id="tabActive" class="active">Aktif</button>
+      <button type="button" id="tabDone">Teslim Edilenler</button>
+      <button type="button" id="tabMenu">Menü</button>
+      <button type="button" id="tabReport">Rapor</button>
+    </div>
+
+    <div id="app" hidden>
+      <div id="dayBar" hidden>
+        <strong id="daySummary"></strong>
+      </div>
+      <div id="ordersList"></div>
+
+      <section id="menuPanel" hidden>
+        <div id="menuSearchRow">
+          <input id="menuSearch" type="search" placeholder="Menüde ara" autocomplete="off" aria-label="Menüde ara" />
+          <button type="button" id="newItemBtn" title="Yeni ürün ekle" aria-label="Yeni ürün ekle" aria-expanded="false">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg>
+          </button>
+        </div>
+        <form class="card" id="itemForm" hidden>
+          <strong id="formTitle">Yeni ürün ekle</strong>
+          <input id="itemCategory" list="categoryList" placeholder="Başlık (ör. Tatlılar)" maxlength="40" required />
+          <datalist id="categoryList"></datalist>
+          <input id="itemName" placeholder="Ürün adı" maxlength="60" required />
+          <input id="itemPrice" type="number" min="0" max="100000" step="1" placeholder="Fiyat (TL)" required />
+          <input id="itemIngredients" placeholder="İçindekiler" maxlength="200" />
+          <div class="row actions">
+            <button class="btn-ok" id="saveItemBtn">Kaydet</button>
+            <button type="button" class="btn-ghost" id="cancelEditBtn">Vazgeç</button>
+          </div>
+        </form>
+        <div id="menuCategories"></div>
+        <div id="menuList"></div>
+      </section>
+
+      <section id="reportPanel" hidden>
+        <div id="reportHead">
+          <strong>Gün sonu raporu</strong>
+          <strong id="reportDayLabel"></strong>
+        </div>
+        <div id="reportBody"></div>
+        <div id="ratingBody"></div>
+      </section>
+    </div>
+    <button type="button" class="btn-ghost" id="installBtn" hidden>Uygulamayı Yükle</button>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Bu anahtar tarayıcıda görünebilir; güvenliği veritabanındaki RLS kuralları sağlar.
+    const SUPABASE_URL = "https://bjvywrdmlccjyfiwqrpe.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_3l4-7muH4y5mgnUnFKhpbw_9XBcwTcS";
+
+    const $ = (id) => document.getElementById(id);
+    const LABELS = { new: "Yeni Sipariş", prep: "Hazırlanıyor", done: "Teslim" };
+
+    let sb = null, audioCtx = null, liveChannel = null, pollTimer = null;
+    let orders = [], knownIds = null, userId = null, loadSeq = 0;
+    const flashing = new Set();
+    let currentTab = "active", section = "home";
+    let editingId = null, menuData = [], menuCategory = null, menuQuery = "";
+    let pickedDay = null, loadedDay = null, reportPicked = null, orderPicker = null, reportPicker = null; // pickedDay boşsa bugün gösterilir (gece yarısı kendiliğinden değişir)
+    const TABS = { active: "tabActive", done: "tabDone", menu: "tabMenu", report: "tabReport" };
+
+    function setStatusLine(text) { $("statusLine").textContent = text; }
+
+    // Hatayı okunabilir yazıya çevirir ([object Object] görünmesin).
+    function errText(error) {
+      const text = [error?.message, error?.details, error?.hint, error?.code, error?.status]
+        .filter(v => (typeof v === "string" && v && v !== "{}" && v !== "[object Object]") || typeof v === "number")
+        .join(" · ");
+      if (text) return text;
+      try { return JSON.stringify(error, Object.getOwnPropertyNames(Object(error)).filter(k => k !== "stack")); }
+      catch { return String(error); }
+    }
+
+    function enableAudio() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch {}
+    }
+    document.addEventListener("click", enableAudio, { passive: true });
+
+    function beep() {
+      if (!audioCtx || audioCtx.state !== "running") return;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "triangle"; osc.frequency.value = 920; gain.gain.value = 0.16;
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.22);
+    }
+
+    // Kullanıcı verisi her zaman textContent ile yazılır (XSS koruması).
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function formatTime(iso) {
+      return iso ? new Date(iso).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+    }
+
+    function announce(id) {
+      flashing.add(id);
+      setTimeout(() => flashing.delete(id), 1000);
+      beep();
+    }
+
+    async function refreshOrders() {
+      if (!userId) return;
+      const seq = ++loadSeq;
+      const day = pickedDay || today();
+      const dayStart = new Date(day + "T00:00:00+03:00"); // Türkiye saati
+      const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+      const query = () => sb.from("orders").select("*").order("created_at", { ascending: false });
+      try {
+        // Aktif siparişler, teslim edilenler yüzünden listeden düşmesin diye ayrı çekilir.
+        const [active, done] = await Promise.all([
+          query().neq("status", "done").limit(500),
+          query().eq("status", "done").gte("created_at", dayStart.toISOString()).lt("created_at", dayEnd.toISOString()).limit(1000),
+        ]);
+        if (seq !== loadSeq || !userId) return; // eski yanıtı yok say
+        const error = active.error || done.error;
+        if (error) throw error;
+
+        const next = [...active.data, ...done.data];
+        if (knownIds) next.filter(o => o.status === "new" && !knownIds.has(o.id)).forEach(o => announce(o.id));
+        knownIds = new Set([...(knownIds || []), ...next.map(o => o.id)]);
+        orders = next;
+        loadedDay = day;
+        render();
+        setStatusLine("Güncel · " + formatTime(new Date().toISOString()) + " · Ses için ekrana bir kez tıkla");
+      } catch (error) {
+        console.error(error);
+        setStatusLine("Siparişler okunamadı: " + errText(error));
+      }
+    }
+
+    async function setOrderStatus(id, status, button) {
+      button.disabled = true;
+      try {
+        const { data, error } = await sb.from("orders").update({ status }).eq("id", id).select("id");
+        if (error) throw error;
+        if (!data.length) throw new Error("Kayıt güncellenmedi (yetki yok veya silinmiş)");
+        await refreshOrders();
+      } catch (error) {
+        console.error(error);
+        alert("Durum değiştirilemedi: " + errText(error));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function cancelOrder(order, button) {
+      const summary = (Array.isArray(order.items) ? order.items : []).map(i => `${i?.qty ?? "?"}x ${i?.name ?? "?"}`).join("\n");
+      if (!confirm(`${order.table_name ?? "Masa"} siparişi iptal edilsin mi?\n\n${summary}\n\nBu işlem geri alınamaz.`)) return;
+      button.disabled = true;
+      try {
+        const { data, error } = await sb.from("orders").delete().eq("id", order.id).select("id");
+        if (error) throw error;
+        if (!data.length) throw new Error("Sipariş silinmedi (yetki yok veya zaten silinmiş)");
+        await refreshOrders();
+      } catch (error) {
+        console.error(error);
+        alert("Sipariş iptal edilemedi: " + errText(error));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function actionButton(label, className, order, status) {
+      const button = el("button", className, label);
+      button.addEventListener("click", () => setOrderStatus(order.id, status, button));
+      return button;
+    }
+
+    function orderCard(o) {
+      const status = Object.hasOwn(LABELS, o.status) ? o.status : "new";
+      const card = el("div", `card order ${status}${flashing.has(o.id) ? " flash" : ""}`);
+
+      const head = el("div", "row");
+      head.append(el("strong", "", `${o.table_name ?? "Masa ?"} · ${status === "done" && o.created_at ? dayLabel(o.created_at) + " " : ""}${formatTime(o.created_at)}`), el("span", "pill", LABELS[status]));
+
+      const items = Array.isArray(o.items) ? o.items : [];
+      const list = el("ul", "items");
+      list.append(...items.map(i => {
+        const line = el("li");
+        line.append(el("span", "qty", `${i?.qty ?? "?"}x`), " ", el("span", "name", i?.name ?? "?"));
+        return line;
+      }));
+      card.append(head, list);
+
+      if (o.note) card.append(el("div", "note", "Not: " + o.note));
+
+      const total = el("div", "total");
+      total.append(el("span", "", "Toplam"), el("strong", "", `${o.total ?? "?"} TL`));
+      card.append(total);
+
+      if (status !== "done") {
+        const actions = el("div", "row");
+        actions.className = "row actions";
+        if (status === "new") actions.append(actionButton("Hazırlanıyor", "btn-ghost", o, "prep"));
+        actions.append(actionButton("Teslim Edildi", "btn-ok", o, "done"));
+        const cancel = el("button", "btn-cancel", "Siparişi İptal Et");
+        cancel.addEventListener("click", () => cancelOrder(o, cancel));
+        card.append(actions, cancel);
+      }
+      return card;
+    }
+
+    function render() {
+      const active = orders.filter(o => o.status !== "done");
+      const day = pickedDay || today();
+      const loading = loadedDay !== day;
+      const done = loading ? [] : orders.filter(o => o.status === "done");
+
+      $("activeBadge").textContent = `${active.length} Aktif`;
+      $("tabActive").textContent = `Aktif (${active.length})`;
+      $("tabDone").textContent = `Teslim Edilenler (${done.length})`;
+      $("homeOrdersInfo").textContent = `${active.length} aktif · ${done.length} teslim edilen`;
+      const manage = currentTab === "menu" || currentTab === "report";
+      for (const [tab, id] of Object.entries(TABS)) {
+        $(id).classList.toggle("active", tab === currentTab);
+        $(id).hidden = manage !== (tab === "menu" || tab === "report"); // yalnızca seçilen bölümün sekmeleri
+      }
+
+      $("ordersList").hidden = currentTab !== "active" && currentTab !== "done";
+      $("menuPanel").hidden = currentTab !== "menu";
+      $("reportPanel").hidden = currentTab !== "report";
+
+      const showDone = currentTab === "done";
+      const visible = showDone ? done : active;
+      $("dayBar").hidden = !showDone;
+      $("orderPicker").hidden = !(section === "orders" && showDone);
+      $("reportPicker").hidden = !(section === "manage" && currentTab === "report");
+      $("daySummary").textContent = loading ? "Yükleniyor…" : `${day === today() ? "Bugün" : formatDay(day)}: ${done.length} sipariş · ${done.reduce((sum, o) => sum + (Number(o.total) || 0), 0)} TL`;
+      const list = $("ordersList");
+      if (!visible.length) list.replaceChildren(el("div", "card muted", showDone ? (loading ? "Yükleniyor…" : "Bu günde teslim edilen sipariş yok.") : "Bekleyen sipariş yok."));
+      else list.replaceChildren(...visible.map(orderCard));
+    }
+
+    // Bugünün siparişinde tarih yerine "Bugün" yazar
+    function dayLabel(iso) {
+      const date = new Date(iso);
+      const key = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(date);
+      return key === today() ? "Bugün" : date.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" });
+    }
+
+    function formatDay(day) {
+      return new Date(day + "T12:00:00+03:00").toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function tick() {
+      const now = new Date();
+      $("todayDate").textContent = now.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric", weekday: "long" });
+      $("clock").textContent = now.toLocaleTimeString("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" });
+      // Gece yarısı geçtiyse yeni günün listesine geç
+      if (userId && !pickedDay && loadedDay && loadedDay !== today()) { loadedDay = null; render(); refreshOrders(); }
+    }
+
+    function pickDay(day) {
+      pickedDay = day && day < today() ? day : null;
+      render();
+      refreshOrders();
+    }
+
+    // ---- Takvim (siparişler ve rapor ekranı aynı bileşeni kullanır) ----
+    function createCalendar(root, getDay, onPick) {
+      let year = 0, month = 0; // month: 0-11
+
+      const button = el("button", "calBtn");
+      button.type = "button";
+      button.title = "Tarih seç";
+      button.setAttribute("aria-label", "Tarih seç");
+      button.innerHTML = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+
+      const navButton = (cls, label, text) => {
+        const b = el("button", cls, text);
+        b.type = "button";
+        if (label) b.setAttribute("aria-label", label);
+        return b;
+      };
+      const popup = el("div", "card calendar");
+      const head = el("div", "row"), title = el("strong", "calTitle"), grid = el("div", "calGrid");
+      const prev = navButton("btn-ghost calNav prevMonth", "Önceki ay", "‹");
+      const next = navButton("btn-ghost calNav nextMonth", "Sonraki ay", "›");
+      const todayButton = navButton("btn-ghost calToday", "", "Bugün");
+      head.append(prev, title, next);
+      popup.append(head, grid, todayButton);
+      root.replaceChildren(button, popup);
+
+      function close() {
+        popup.hidden = true;
+        button.setAttribute("aria-expanded", "false");
+      }
+
+      function draw() {
+        const now = today(), selected = getDay();
+        const prefix = `${year}-${String(month + 1).padStart(2, "0")}`;
+        title.textContent = new Date(Date.UTC(year, month, 1)).toLocaleDateString("tr-TR", { timeZone: "UTC", month: "long", year: "numeric" });
+        const cells = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map(d => el("span", "", d));
+        const blanks = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7; // hafta pazartesi başlar
+        for (let i = 0; i < blanks; i++) cells.push(el("span"));
+        const count = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+        for (let d = 1; d <= count; d++) {
+          const key = `${prefix}-${String(d).padStart(2, "0")}`;
+          const day = navButton((key === now ? "today " : "") + (key === selected ? "selected" : ""), "", String(d));
+          day.dataset.day = key;
+          day.disabled = key > now; // gelecek günler seçilemez
+          day.addEventListener("click", () => { close(); onPick(key); });
+          cells.push(day);
+        }
+        grid.replaceChildren(...cells);
+        next.disabled = prefix >= now.slice(0, 7);
+      }
+
+      function changeMonth(delta) {
+        const date = new Date(Date.UTC(year, month + delta, 1));
+        year = date.getUTCFullYear(); month = date.getUTCMonth();
+        draw();
+      }
+
+      button.addEventListener("click", () => {
+        if (!popup.hidden) return close();
+        const [y, m] = getDay().split("-").map(Number);
+        year = y; month = m - 1;
+        draw();
+        popup.hidden = false;
+        button.setAttribute("aria-expanded", "true");
+      });
+      prev.addEventListener("click", () => changeMonth(-1));
+      next.addEventListener("click", () => changeMonth(1));
+      todayButton.addEventListener("click", () => { close(); onPick(today()); });
+      // Dışarı tıklayınca veya Esc ile kapanır
+      document.addEventListener("click", (e) => { if (!e.composedPath().includes(root)) close(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+      close();
+      return { close };
+    }
+
+    function closeCalendars() {
+      orderPicker?.close();
+      reportPicker?.close();
+    }
+
+    function showTab(tab) {
+      closeCalendars();
+      currentTab = tab;
+      render();
+      if (tab === "menu") loadMenu();
+      if (tab === "report") loadReport();
+    }
+
+    // Bölüm adreste tutulur: F5 aynı bölümde kalır, telefonun geri tuşu ana ekrana döner
+    function showSection() {
+      if (pickedDay) pickDay(null); // bölüme her girişte bugün gösterilir
+      section = location.hash === "#siparisler" ? "orders" : location.hash === "#yonetim" ? "manage" : "home";
+      $("home").hidden = section !== "home";
+      $("backBtn").hidden = section === "home";
+      $("nowBlock").hidden = section !== "orders";
+      $("tabs").hidden = section === "home";
+      $("app").hidden = section === "home";
+      if (section === "orders") showTab("active");
+      else if (section === "manage") showTab("menu");
+      else render();
+      window.scrollTo(0, 0);
+    }
+
+    function goHome() {
+      history.replaceState(null, "", location.pathname + location.search);
+      showSection();
+    }
+
+    function smallButton(label, className, onClick) {
+      const button = el("button", className, label);
+      button.type = "button";
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try { await onClick(); }
+        catch (error) { console.error(error); alert("İşlem yapılamadı: " + errText(error)); }
+        finally { button.disabled = false; }
+      });
+      return button;
+    }
+
+    // Güncelleme/silme sonucunda kayıt dönmediyse yetki yok demektir
+    function ensure({ data, error }) {
+      if (error) throw error;
+      if (!data.length) throw new Error("Kayıt değişmedi (yetki yok veya silinmiş)");
+    }
+
+    // ---- Menü yönetimi ----
+    async function loadMenu() {
+      const { data, error } = await sb.from("menu_items").select("*").order("sort");
+      if (error) return $("menuList").replaceChildren(el("div", "card muted", "Menü okunamadı: " + errText(error)));
+      menuData = data;
+      renderMenuAdmin();
+    }
+
+    // Büyük/küçük harf ve Türkçe karakter farkı gözetmeden arama
+    const plain = (text) => String(text).toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    function clearSearch() {
+      menuQuery = "";
+      $("menuSearch").value = "";
+    }
+
+    function renderMenuAdmin() {
+      const names = [...new Set(menuData.map(m => m.category))];
+      if (!names.includes(menuCategory)) menuCategory = names[0] ?? null;
+      $("categoryList").replaceChildren(...names.map(n => new Option(n, n)));
+      const words = plain(menuQuery).split(/\s+/).filter(Boolean);
+      $("menuCategories").replaceChildren(...names.map(name => {
+        const button = el("button", !words.length && name === menuCategory ? "active" : "", name);
+        button.type = "button";
+        button.addEventListener("click", () => { menuCategory = name; clearSearch(); renderMenuAdmin(); });
+        return button;
+      }));
+
+      // Aramada tüm başlıklara bakılır
+      const visible = menuData.filter(m => words.length
+        ? words.every(w => plain(`${m.name} ${m.category} ${m.ingredients}`).includes(w))
+        : m.category === menuCategory);
+      $("menuList").replaceChildren(...visible.map(m => {
+        const card = el("div", "card");
+        const head = el("div", "row");
+        head.append(el("strong", "", m.name + (m.sold_out ? " · TÜKENDİ" : "")),
+          el("span", "pill", m.price + " TL"));
+        const actions = el("div", "row actions");
+        actions.append(
+          smallButton("Düzenle", "btn-ghost", () => editItem(m)),
+          smallButton(m.sold_out ? "Satışa aç" : "Tükendi", m.sold_out ? "btn-ok" : "btn-ghost", async () => {
+            ensure(await sb.from("menu_items").update({ sold_out: !m.sold_out }).eq("id", m.id).select("id"));
+            await loadMenu();
+          }),
+          smallButton("Sil", "btn-ghost", async () => {
+            if (!confirm(m.name + " menüden silinsin mi?")) return;
+            ensure(await sb.from("menu_items").delete().eq("id", m.id).select("id"));
+            if (editingId === m.id) editItem(null);
+            await loadMenu();
+          }));
+        card.append(head, el("div", "muted", m.ingredients), actions);
+        return card;
+      }));
+      if (!visible.length && menuData.length) $("menuList").replaceChildren(el("div", "card muted", "Aramanızla eşleşen ürün yok."));
+    }
+
+    function showForm(open) {
+      $("itemForm").hidden = !open;
+      $("newItemBtn").setAttribute("aria-expanded", String(open));
+    }
+
+    // item verilirse düzenleme için açar; null ise formu temizleyip kapatır
+    function editItem(item) {
+      editingId = item?.id ?? null;
+      $("itemName").value = item?.name ?? "";
+      $("itemPrice").value = item?.price ?? "";
+      $("itemCategory").value = item?.category ?? "";
+      $("itemIngredients").value = item?.ingredients ?? "";
+      $("formTitle").textContent = item ? "Ürünü düzenle: " + item.name : "Yeni ürün ekle";
+      showForm(Boolean(item));
+      if (item) window.scrollTo(0, 0);
+    }
+
+    function toggleNewItem() {
+      const open = $("itemForm").hidden;
+      editItem(null);
+      if (open) { showForm(true); $("itemCategory").focus(); }
+    }
+
+    async function saveItem(event) {
+      event.preventDefault();
+      const row = {
+        category: $("itemCategory").value.trim(),
+        name: $("itemName").value.trim(),
+        price: Number($("itemPrice").value),
+        ingredients: $("itemIngredients").value.trim(),
+      };
+      const valid = (n) => Number.isInteger(n) && n >= 0;
+      if (!row.category || !row.name || $("itemPrice").value === "" || !valid(row.price))
+        return alert("Başlık, ürün adı ve tam sayı fiyat gir.");
+      $("saveItemBtn").disabled = true;
+      try {
+        const table = sb.from("menu_items");
+        ensure(await (editingId
+          ? table.update(row).eq("id", editingId).select("id")
+          : table.insert({ id: "urun-" + Date.now().toString(36), sort: Math.max(0, ...menuData.map(m => m.sort)) + 1, ...row }).select("id")));
+        editItem(null);
+        menuCategory = row.category;
+        clearSearch();
+        await loadMenu();
+      } catch (error) {
+        console.error(error);
+        alert("Kaydedilemedi: " + errText(error));
+      } finally {
+        $("saveItemBtn").disabled = false;
+      }
+    }
+
+    // ---- Gün sonu raporu ----
+    function today() {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+    }
+
+    async function loadReport() {
+      const day = reportPicked || today();
+      $("reportDayLabel").textContent = day === today() ? "Bugün" : formatDay(day);
+      loadRatings(day);
+      const { data, error } = await sb.rpc("daily_report", { p_day: day });
+      if (day !== (reportPicked || today())) return; // bu arada başka gün seçildi
+      if (error) return $("reportBody").replaceChildren(el("div", "card muted", "Rapor alınamadı: " + errText(error)));
+      const summary = el("div", "card summary");
+      summary.append(
+        el("div", "muted", "Ciro (teslim edilen)"), el("div", "big", data.revenue + " TL"),
+        el("div", "", `Teslim edilen sipariş: ${data.delivered}`),
+        el("div", "muted", `Bekleyen: ${data.waiting} sipariş · ${data.pending} TL`));
+      const top = el("div", "card");
+      top.append(el("strong", "topTitle", "En çok satanlar"));
+      if (!data.top.length) top.append(el("div", "muted topTitle", "Bu gün teslim edilen sipariş yok."));
+      data.top.forEach((t, i) => {
+        const row = el("div", "topRow");
+        row.append(el("span", "rank", String(i + 1)), el("span", "topName", t.name), el("span", "topQty", t.qty + " adet"));
+        top.append(row);
+      });
+      $("reportBody").replaceChildren(summary, top);
+    }
+
+    async function loadRatings(day) {
+      const start = new Date(day + "T00:00:00+03:00");
+      const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+      const { data, error } = await sb.from("ratings").select("*").gte("created_at", start.toISOString()).lt("created_at", end.toISOString()).order("created_at", { ascending: false }).limit(200);
+      if (day !== (reportPicked || today())) return;
+      const card = el("div", "card");
+      card.append(el("strong", "topTitle", "Müşteri değerlendirmeleri"));
+      if (error) card.append(el("div", "muted topTitle", "Okunamadı: " + errText(error)));
+      else if (!data.length) card.append(el("div", "muted topTitle", "Bu gün değerlendirme yok."));
+      else {
+        const average = data.reduce((sum, r) => sum + r.stars, 0) / data.length;
+        card.append(el("div", "topTitle", `Ortalama ${average.toFixed(1)} / 5 · ${data.length} değerlendirme`));
+        data.forEach(r => {
+          const row = el("div", "rating");
+          row.append(el("strong", "ratingStars", "★".repeat(r.stars) + "☆".repeat(5 - r.stars)), el("span", "muted", formatTime(r.created_at)));
+          if (r.comment) row.append(el("div", "ratingText", r.comment));
+          card.append(row);
+        });
+      }
+      $("ratingBody").replaceChildren(card);
+    }
+
+    function pickReportDay(day) {
+      reportPicked = day < today() ? day : null;
+      loadReport();
+    }
+
+    function refreshAll() {
+      refreshOrders();
+      if (currentTab === "report") loadReport();
+      if (currentTab === "menu") loadMenu();
+    }
+
+    function start(id) {
+      if (userId === id) return;
+      stop();
+      userId = id;
+      $("loginForm").hidden = true;
+      $("toolbar").hidden = false;
+      liveChannel = sb.channel("root-orders-live")
+        // Her değişiklikte listeyi veritabanından yeniden oku: tek doğru kaynak orası.
+        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, refreshOrders)
+        .subscribe((state) => {
+          if (state === "SUBSCRIBED") refreshOrders();
+          else if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") setStatusLine("Canlı bağlantı koptu · 20 sn'de bir yoklanıyor");
+        });
+      pollTimer = setInterval(refreshOrders, 20000);
+      showSection();
+      refreshOrders();
+    }
+
+    function stop() {
+      if (liveChannel) sb.removeChannel(liveChannel);
+      clearInterval(pollTimer);
+      liveChannel = null; userId = null; knownIds = null; orders = []; pickedDay = null; loadedDay = null; reportPicked = null; closeCalendars();
+      $("menuList").replaceChildren();
+      $("menuCategories").replaceChildren();
+      menuData = [];
+      clearSearch();
+      $("reportBody").replaceChildren();
+      $("ratingBody").replaceChildren();
+      editItem(null);
+      $("app").hidden = true;
+      $("orderPicker").hidden = true;
+      $("reportPicker").hidden = true;
+      $("home").hidden = true;
+      $("backBtn").hidden = true;
+      $("nowBlock").hidden = true;
+      $("ordersList").replaceChildren();
+      $("toolbar").hidden = true;
+      $("tabs").hidden = true;
+      currentTab = "active";
+    }
+
+    function init() {
+      if (!window.supabase) {
+        setStatusLine("Supabase kütüphanesi yüklenemedi. İnterneti kontrol edip sayfayı yenile.");
+        return;
+      }
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      // Oturum tarayıcıda saklanır; F5 sonrası otomatik devam eder.
+      sb.auth.onAuthStateChange((_event, session) => {
+        // Supabase çağrıları bu geri çağrının dışında yapılmalı (kilitlenmeyi önler).
+        setTimeout(() => {
+          if (session) start(session.user.id);
+          else { stop(); $("loginForm").hidden = false; setStatusLine("Giriş gerekli"); }
+        }, 0);
+      });
+
+      $("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        enableAudio();
+        setStatusLine("Giriş yapılıyor…");
+        try {
+          const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+          if (error) throw error;
+          $("password").value = "";
+        } catch (error) {
+          console.error(error);
+          setStatusLine("Giriş başarısız: " + errText(error));
+        }
+      });
+      $("logoutBtn").addEventListener("click", () => { history.replaceState(null, "", location.pathname + location.search); sb.auth.signOut(); });
+      $("goOrders").addEventListener("click", () => { location.hash = "siparisler"; });
+      $("goManage").addEventListener("click", () => { location.hash = "yonetim"; });
+      $("backBtn").addEventListener("click", goHome);
+      window.addEventListener("hashchange", () => { if (userId) showSection(); });
+      $("refreshBtn").addEventListener("click", refreshAll);
+      $("tabActive").addEventListener("click", () => showTab("active"));
+      $("tabDone").addEventListener("click", () => showTab("done"));
+      $("tabMenu").addEventListener("click", () => showTab("menu"));
+      $("tabReport").addEventListener("click", () => showTab("report"));
+      $("itemForm").addEventListener("submit", saveItem);
+      $("newItemBtn").addEventListener("click", toggleNewItem);
+      $("menuSearch").addEventListener("input", () => { menuQuery = $("menuSearch").value.trim(); renderMenuAdmin(); });
+      $("cancelEditBtn").addEventListener("click", () => editItem(null));
+      orderPicker = createCalendar($("orderPicker"), () => pickedDay || today(), pickDay);
+      reportPicker = createCalendar($("reportPicker"), () => reportPicked || today(), pickReportDay);
+      tick();
+      setInterval(tick, 1000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshAll(); });
+    }
+
+    init();
+  </script>
+  <script>
+    // Tarayıcı izin verdiğinde "Uygulamayı Yükle" butonunu gösterir
+    (() => {
+      const btn = document.getElementById("installBtn");
+      let prompt = null;
+      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); prompt = e; btn.hidden = false; });
+      addEventListener("appinstalled", () => { btn.hidden = true; });
+      btn.addEventListener("click", async () => {
+        if (!prompt) return;
+        btn.hidden = true;
+        await prompt.prompt();
+        prompt = null;
+      });
+    })();
+  </script>
+</body>
+</html>
