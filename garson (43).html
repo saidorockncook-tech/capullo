@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Capullo — Garson Paneli</title>
+  <link rel="manifest" href="garson.webmanifest" />
+  <link rel="icon" href="garson-icon-192.png" />
+  <meta name="theme-color" content="#0f1115" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
+  <style>
+    /* ---- Renkler: her mekân teması yalnızca bu değişkenleri değiştirir ---- */
+    :root {
+      --bg: #15171c; --rail: #0f1115; --motif: none;
+      --card: #1f2229; --card-2: #2a2e37; --border: #383d48;
+      --text: #f2f3f5; --muted: #a4abb8;
+      --accent: #eceae3; --on-accent: #17191e;
+      /* Masa durumları: ekranda rengi en çok bunlar taşır */
+      --new: #ff9b4a; --prep: #7db8f5; --open: #6fcf9b; --on-state: #14181c;
+      --late: #ff8f85; --danger: #cf3f38;
+      --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color-scheme: dark;
+    }
+    [data-theme="gece"] { --bg: #15171c; --rail: #0f1115; --motif: none; --card: #1f2229; --card-2: #2a2e37; --border: #383d48; --text: #f2f3f5; --muted: #a4abb8; --accent: #eceae3; --on-accent: #17191e; --new: #ff9b4a; --prep: #7db8f5; --open: #6fcf9b; --on-state: #14181c; --late: #ff8f85; --danger: #cf3f38; }
+    [data-theme="kahve"] { --bg: #201712; --rail: #17100c; --card: #2c211a; --card-2: #3a2d24; --border: #4e3e32; --text: #f7efe7; --muted: #c2ac9a; --accent: #e3b27c; --on-accent: #24170d;
+      --motif: repeating-linear-gradient(91deg, rgba(227,178,124,.07) 0 2px, transparent 2px 15px, rgba(0,0,0,.22) 15px 17px, transparent 17px 38px); }
+    [data-theme="bahce"] { --bg: #141d18; --rail: #0e1511; --card: #1d2922; --card-2: #28372e; --border: #394c40; --text: #eff5ef; --muted: #a3b8a9; --accent: #c4d98a; --on-accent: #1a2210;
+      --motif: radial-gradient(ellipse 15px 6px at 25% 28%, rgba(196,217,138,.10) 98%, transparent) 0 0/68px 68px, radial-gradient(ellipse 6px 15px at 74% 72%, rgba(196,217,138,.08) 98%, transparent) 0 0/68px 68px; }
+    [data-theme="deniz"] { --bg: #101c28; --rail: #0a141e; --card: #182836; --card-2: #213647; --border: #304b60; --text: #edf5fa; --muted: #9db5c6; --accent: #8fdbe0; --on-accent: #0c2226;
+      --motif: radial-gradient(circle at 50% 100%, transparent 18px, rgba(143,219,224,.09) 19px 20.5px, transparent 21.5px) 0 0/44px 22px; }
+    [data-theme="bistro"] { --bg: #231319; --rail: #190c11; --card: #311c24; --card-2: #412731; --border: #5a3945; --text: #faeff1; --muted: #cba9b2; --accent: #e6c77c; --on-accent: #281a08;
+      --motif: repeating-linear-gradient(45deg, rgba(230,199,124,.09) 0 1px, transparent 1px 24px), repeating-linear-gradient(-45deg, rgba(230,199,124,.09) 0 1px, transparent 1px 24px); }
+    [data-theme="krem"] { --bg: #f4efe2; --rail: #fbf8ef; --card: #fffdf8; --card-2: #ece5d3; --border: #d3c9b1; --text: #2b2520; --muted: #6b6052; --accent: #9c2f55; --on-accent: #fff;
+      --new: #f5923e; --prep: #84b9ee; --open: #74c79a; --late: #b3261e; --danger: #b3302a; color-scheme: light;
+      --motif: radial-gradient(rgba(156,47,85,.16) 1.2px, transparent 1.7px) 0 0/16px 16px; }
+
+    /* ---- Temel ---- */
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: 216px minmax(0, 1fr); background: var(--bg); color: var(--text); font: 400 16px/1.45 var(--font); }
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input { font: inherit; }
+    button { min-height: 44px; padding: 9px 16px; border: 1px solid transparent; border-radius: 8px; font-size: 15px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: filter .12s, background-color .12s; }
+    button:hover:not(:disabled) { filter: brightness(1.1); }
+    button:active:not(:disabled) { filter: brightness(.92); }
+    button:disabled { opacity: .4; cursor: default; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    input { width: 100%; min-height: 46px; padding: 10px 13px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 16px; }
+    input::placeholder { color: var(--muted); opacity: 1; }
+    .field { display: block; font-size: 14px; font-weight: 600; }
+    .field input { margin-top: 6px; font-weight: 400; }
+    .btn-ok { background: var(--accent); color: var(--on-accent); }
+    .btn-ghost { background: var(--card-2); color: var(--text); border-color: var(--border); }
+    .btn-cash { background: var(--open); color: var(--on-state); }
+    .btn-card { background: var(--prep); color: var(--on-state); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-cancel { background: transparent; color: var(--late); border-color: currentColor; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .card { padding: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .pill { flex: none; padding: 4px 10px; border-radius: 6px; background: var(--card-2); font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .pill, .count, .amount, .big, .qty, .lineTotal, .picks, .when, .total strong, .stat b, .topQty, #clock { font-variant-numeric: tabular-nums; }
+
+    /* ---- Sol şerit ---- */
+    #rail { position: sticky; top: 0; z-index: 20; align-self: start; height: 100vh; display: flex; flex-direction: column; gap: 18px; padding: 22px 14px 16px; border-right: 1px solid var(--border); background: var(--motif), var(--rail); }
+    .brand { padding: 0 8px; }
+    .brand strong { display: block; font-size: 27px; font-weight: 750; font-stretch: 118%; letter-spacing: -.03em; line-height: 1; }
+    .brand span { display: block; margin-top: 6px; color: var(--muted); font-size: 14px; }
+    #nowBlock { padding: 0 8px; }
+    #clock { font-size: 44px; font-weight: 600; font-stretch: 88%; letter-spacing: -.02em; line-height: 1; }
+    #todayDate { margin-top: 6px; color: var(--muted); font-size: 14px; }
+    #rail button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
+    #rail svg { flex: none; width: 19px; height: 19px; }
+    #tabs { display: grid; gap: 4px; }
+    #tabs button { justify-content: space-between; min-height: 48px; padding: 10px 12px; background: transparent; color: var(--text); }
+    #tabs button:hover { background: var(--card-2); }
+    #tabs button.active { background: var(--accent); color: var(--on-accent); }
+    .count { min-width: 26px; padding: 3px 7px; border-radius: 6px; background: var(--card-2); color: var(--text); font-size: 14px; text-align: center; }
+    #tabs .active .count { background: var(--on-accent); color: var(--accent); }
+    #railFoot { margin-top: auto; display: grid; gap: 12px; }
+    #statusLine { padding: 0 8px; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+    #toolbar { display: grid; gap: 2px; }
+    #toolbar .btn-ghost { min-height: 40px; padding: 8px; background: transparent; border-color: transparent; color: var(--muted); }
+    #toolbar .btn-ghost:hover { background: var(--card-2); color: var(--text); }
+    #activeBadge { justify-self: start; margin: 0 8px 8px; }
+    body.floorView #activeBadge { display: none; } /* sekmede zaten yazıyor */
+
+    /* Takvim */
+    .picker { position: relative; }
+    .calBtn { background: var(--card-2); color: var(--text); border-color: var(--border); }
+    .calendar { position: absolute; top: -170px; left: calc(100% + 24px); z-index: 20; width: min(390px, calc(100vw - 32px)); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+    #rail .calendar button { justify-content: center; }
+    .calTitle { font-size: 18px; }
+    #rail .calNav { width: 44px; padding: 0; font-size: 24px; }
+    .calGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 14px 0; text-align: center; }
+    .calGrid span { padding: 4px 0; color: var(--muted); font-size: 13px; }
+    #rail .calGrid button { min-height: 42px; padding: 0; background: transparent; color: var(--text); font-variant-numeric: tabular-nums; }
+    #rail .calGrid button:hover:not(:disabled) { background: var(--card-2); }
+    #rail .calGrid button.today { border-color: var(--accent); }
+    #rail .calGrid button.selected { background: var(--accent); color: var(--on-accent); }
+    #rail .calGrid button:disabled { opacity: .3; }
+
+    main { min-width: 0; padding: 18px 22px 24px; }
+
+    /* ---- Giriş ---- */
+    #login { display: grid; place-content: center; grid-template-columns: minmax(0, 380px); gap: 16px; min-height: calc(100vh - 42px); }
+    #loginForm { display: grid; gap: 16px; }
+    #loginForm h1 { margin-bottom: 6px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+    #loginForm button { min-height: 50px; }
+    #loginStatus { min-height: 21px; overflow-wrap: anywhere; }
+    body[data-view="login"] { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    body[data-view="login"] #rail { padding: 40px; }
+    body[data-view="login"] .brand { margin-top: auto; padding: 0; }
+    body[data-view="login"] .brand strong { font-size: clamp(48px, 7vw, 104px); }
+    body[data-view="login"] .brand span { margin-top: 14px; font-size: 20px; }
+    body[data-view="login"] #railFoot { margin-top: 0; }
+    body[data-view="login"] #statusLine { display: none; }
+    body[data-view="login"] #installBtn { width: auto; justify-self: start; }
+
+    /* ---- Ana ekran ---- */
+    #home { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-content: center; grid-auto-rows: clamp(280px, 56vh, 520px); min-height: calc(100vh - 42px); }
+    .choice { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 10px; padding: 32px; border-radius: 14px; border-color: var(--border); background: var(--card); color: var(--text); text-align: left; font-size: clamp(28px, 3.2vw, 46px); font-weight: 700; letter-spacing: -.025em; line-height: 1.05; }
+    .choice svg { width: 52px; height: 52px; margin-bottom: auto; color: var(--muted); }
+    .choice small { font-size: 17px; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--muted); }
+    #goOrders svg { color: var(--accent); }
+
+    /* ---- Masalar ---- */
+    #ordersList { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; gap: 14px; }
+    #ordersList > h2, #ordersList > .floor, #ordersList > .muted { grid-column: 1 / -1; }
+    #ordersList > .muted { font-size: 16px; }
+    h2.group { font-size: 20px; font-weight: 650; line-height: 1.2; }
+    h2.group:not(.zone) { margin-top: 26px; }
+    h2.group:first-child { margin-top: 0; }
+    h2.zone { margin-bottom: -4px; }
+    .floor { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); grid-auto-rows: minmax(var(--row, 210px), auto); gap: 10px; }
+    .seat { --state: transparent; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--state); border-radius: 10px; background: var(--card); overflow-wrap: anywhere; }
+    .seat.new { --state: var(--new); } .seat.prep { --state: var(--prep); } .seat.open { --state: var(--open); }
+    .seat.empty { border-color: var(--border); background: transparent; }
+    .seatHead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 7px 12px 6px; background: var(--state); color: var(--on-state); }
+    .seat.empty .seatHead { color: var(--muted); }
+    .seatHead strong { display: flex; align-items: baseline; gap: 6px; font-weight: 600; font-size: 14px; }
+    .seatHead .no { font-size: 32px; font-weight: 750; font-stretch: 112%; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .seatHead .state { font-size: 13px; font-weight: 600; text-align: right; line-height: 1.15; }
+    .seatBody { flex: 1; display: flex; flex-direction: column; padding: 8px 12px; }
+    .seatBody > .empty { margin: auto; color: var(--muted); font-size: 15px; text-align: center; }
+    .seat.empty .seatBody > .empty { visibility: hidden; } /* "Boş" başlıkta yazıyor */
+    .when { color: var(--muted); font-size: 13px; font-weight: 500; }
+    .when.late { color: var(--late); font-weight: 700; }
+    .orderTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .items + .orderTop, .note + .orderTop { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .cancelOrder { flex: none; min-height: 32px; padding: 4px 8px; margin-right: -6px; background: transparent; color: var(--late); font-size: 13px; }
+    .cancelOrder:hover, .cross:hover { background: var(--card-2); }
+    .cross { display: grid; place-items: center; width: 34px; min-height: 32px; margin-right: -6px; padding: 0; background: transparent; color: var(--late); }
+    .cross svg { width: 18px; height: 18px; }
+    .items { list-style: none; margin: 0; padding: 0; }
+    .items li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: baseline; gap: 6px; padding: 4px 0; font-size: 16px; font-weight: 600; line-height: 1.25; }
+    .items .qty { font-weight: 750; }
+    .items.cancellable li { grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; padding: 1px 0; }
+    .items.bill li { grid-template-columns: 32px minmax(0, 1fr) auto; }
+    .items.bill small, .payName small { display: block; margin-top: 1px; color: var(--muted); font-size: 13px; font-weight: 400; }
+    .lineTotal { font-size: 14px; white-space: nowrap; }
+    .seatBody { container-type: inline-size; }
+    @container (max-width: 180px) { /* dar masada tutar, ürün adının altına iner */
+      .items.bill li { grid-template-columns: 32px minmax(0, 1fr); row-gap: 0; }
+      .items.bill .lineTotal { grid-column: 2; }
+    }
+    .note { margin: 6px 0; padding: 7px 10px; border-radius: 6px; background: color-mix(in srgb, var(--new) 22%, transparent); font-size: 14px; font-weight: 600; line-height: 1.3; }
+    .seatFoot { padding: 0 12px 12px; }
+    .seatFoot:empty { display: none; }
+    .total { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+    .total strong { color: var(--text); font-size: 18px; font-weight: 700; white-space: nowrap; }
+    .paid { margin-bottom: 8px; font-size: 13px; }
+    .actions { justify-content: flex-start; gap: 8px; }
+    .actions button { flex: 1; }
+    .seatFoot .actions { flex-wrap: nowrap; gap: 6px; }
+    .seatFoot .actions button { padding: 6px 8px; font-size: 14px; }
+    .seatFoot .detailBtn { flex: 0 0 auto; }
+    .wideBtn, .closeDetail { width: 100%; }
+    .flash { animation: arrive .9s ease-out; }
+    @keyframes arrive { 0%, 40% { box-shadow: 0 0 0 5px var(--new); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+    /* Kapanan hesap ve masa ayrıntısı */
+    .order { display: flex; flex-direction: column; overflow-wrap: anywhere; }
+    .order .head { margin-bottom: 10px; }
+    .order .head > strong { font-size: 21px; font-weight: 700; }
+    .order .total { margin-top: 8px; }
+    .order.closed { height: 100%; }
+    .order.closed > .total { margin-top: auto; }
+    .order.closed > .items { margin-bottom: 10px; }
+    .order .wideBtn { margin-top: 12px; }
+    .ticket { padding: 14px 0; border-top: 1px solid var(--border); border-radius: 4px; }
+    .ticket .items { margin: 6px 0; }
+    .ticket .items li { grid-template-columns: 40px minmax(0, 1fr) auto; font-size: 19px; }
+    .ticketHead .when { font-size: 15px; }
+    .ticketHead .state { padding: 3px 9px; border-radius: 6px; background: var(--new); color: var(--on-state); font-size: 13px; font-weight: 600; }
+    .ticket.prep .state { background: var(--prep); }
+    .ticket .actions { margin-top: 12px; }
+    .ticket .btn-cancel { width: 100%; margin-top: 8px; }
+
+    /* ---- Pencereler ---- */
+    .overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8,9,12,.66); }
+    .overlay.dialog { z-index: 70; }
+    .modal { width: min(440px, 100%); max-height: 94vh; overflow-y: auto; padding: 24px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: 0 24px 70px rgba(0,0,0,.45); }
+    .modal h3 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
+    .modal p { margin-top: 12px; color: var(--muted); white-space: pre-line; }
+    .modal .amount { margin-top: 12px; font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+    .modalActions { display: flex; gap: 10px; margin-top: 20px; }
+    .modalActions button { flex: 1; min-height: 50px; }
+    .modalActions.stacked { flex-direction: column; }
+    .detailBox { width: min(480px, 100%); display: flex; flex-direction: column; }
+    .detailBox .closeDetail { order: 2; margin-top: 6px; }
+    .detailBox .order { padding: 0; border: 0; background: none; }
+    .payBox { width: min(540px, 100%); }
+    .payLine { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .payBox .stats { margin-bottom: 8px; }
+    .payLine.picked { margin: 0 -10px; padding: 10px; border-radius: 8px; border-color: transparent; background: var(--card-2); }
+    .payName { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.25; }
+    .payLine .step { width: 46px; min-height: 46px; padding: 0; font-size: 22px; }
+    .payLine.picked .step { background: var(--card); }
+    .picks { min-width: 30px; text-align: center; font-size: 20px; font-weight: 700; }
+    .payBox h4 { margin: 24px 0 4px; font-size: 16px; }
+    .payDone { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; font-variant-numeric: tabular-nums; }
+    .payBox .closeDetail { margin-top: 18px; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+    .stat { padding: 11px 12px; border-radius: 8px; background: var(--card-2); }
+    .stat.paid { margin: 0; }
+    .stat span { display: block; color: var(--muted); font-size: 13px; }
+    .stat b { font-size: 20px; font-weight: 700; }
+    .stat.rest { background: var(--accent); color: var(--on-accent); }
+    .stat.rest span { color: inherit; }
+    .themeGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 18px 0; }
+    .themeGrid button { display: flex; align-items: flex-end; height: 92px; padding: 12px; border-color: var(--border); background: var(--motif), var(--rail); color: var(--text); text-align: left; }
+    .themeGrid button::after { content: ""; width: 20px; height: 20px; margin-left: auto; border-radius: 6px; background: var(--accent); }
+    .themeGrid button.active { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+    /* ---- Menü ---- */
+    #menuSearchRow { display: flex; gap: 10px; }
+    #menuSearch { flex: 1; min-height: 50px; background: var(--card); }
+    #newItemBtn { display: flex; align-items: center; gap: 8px; background: var(--accent); color: var(--on-accent); }
+    #newItemBtn svg { width: 19px; height: 19px; transition: transform .15s; }
+    #newItemBtn[aria-expanded="true"] svg { transform: rotate(45deg); }
+    #itemForm { display: grid; grid-template-columns: 1fr 1.6fr .7fr; gap: 16px; margin-top: 14px; }
+    #formTitle, #itemForm .actions, #itemForm .wide { grid-column: 1 / -1; }
+    #formTitle { font-size: 19px; }
+    #itemForm .actions button { flex: 0 1 150px; }
+    #menuCategories { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+    #menuCategories button { background: transparent; color: var(--text); border-color: var(--border); }
+    #menuCategories button.active { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+    #menuList { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    #menuList > .card { display: flex; flex-direction: column; padding: 16px; }
+    #menuList > .card.muted { grid-column: 1 / -1; font-size: 16px; }
+    #menuList .row:first-child { flex-wrap: nowrap; align-items: flex-start; }
+    #menuList .row > strong { min-width: 0; font-size: 18px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+    #menuList .card > .muted { flex: 1; margin: 6px 0 14px; }
+    #menuList .actions button { padding: 8px 6px; font-size: 14px; min-height: 42px; }
+    .soldTag { align-self: flex-start; margin-top: 8px; padding: 3px 9px; border-radius: 6px; background: var(--danger); color: #fff; font-size: 13px; font-weight: 600; }
+    .soldOut > .row:first-child, .soldOut > .muted { opacity: .6; }
+
+    /* ---- Rapor ---- */
+    #reportPanel { max-width: 1240px; }
+    #reportHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 4px 0 18px; }
+    #reportHead h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+    #reportDayLabel { color: var(--muted); font-size: 18px; font-weight: 500; }
+    #reportBody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+    #reportBody > .card:only-child { grid-column: 1 / -1; }
+    .topTitle { display: block; font-size: 18px; font-weight: 650; }
+    .topTitle.muted { margin-top: 10px; font-size: 15px; font-weight: 400; }
+    .summary > .muted:first-child { font-size: 18px; font-weight: 650; color: var(--text); }
+    .summary .big { margin: 6px 0 4px; font-size: clamp(40px, 5.4vw, 72px); font-weight: 700; font-stretch: 92%; letter-spacing: -.035em; line-height: 1.05; }
+    .stats.split { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 16px; }
+    .stat b { white-space: nowrap; }
+    .split .stat { padding: 14px 16px; }
+    .split .stat span { font-size: 15px; }
+    .split .stat b { font-size: 27px; }
+    .summary > .split ~ div { padding-top: 6px; font-size: 16px; }
+    .topRow { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 8px; padding: 10px 12px; border-radius: 6px; overflow: hidden; }
+    .topRow::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--share, 0%); border-radius: 6px; background: var(--card-2); }
+    .topRow > * { position: relative; }
+    .rank { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .topName { font-weight: 600; overflow-wrap: anywhere; }
+    .topQty { font-weight: 700; white-space: nowrap; }
+    #insightBody > .card, #ratingBody > .card { margin-top: 14px; }
+    .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px 32px; margin-top: 16px; }
+    .tip { max-width: 62ch; }
+    .tip strong { display: block; margin-bottom: 3px; }
+    .tip span { color: var(--muted); }
+    .rating { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .ratingStars { letter-spacing: 2px; }
+    .ratingText { flex: 0 0 100%; overflow-wrap: anywhere; }
+
+    /* ---- Masa çağrıları ---- */
+    #calls { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .call { display: flex; align-items: center; gap: 12px; padding: 9px 9px 9px 16px; border-radius: 10px; background: var(--accent); color: var(--on-accent); line-height: 1.25; }
+    .call > div { flex: 1; min-width: 0; font-size: 17px; }
+    .call strong { font-weight: 750; }
+    .call small { display: block; font-size: 13px; }
+    .call button { background: var(--on-accent); color: var(--accent); }
+
+    /* ---- Geri al ---- */
+    #undoBar { position: fixed; z-index: 60; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: calc(100% - 24px); padding: 9px 9px 9px 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-2); box-shadow: 0 12px 40px rgba(0,0,0,.45); font-weight: 600; }
+
+    /* ---- Hazırlık listesi ve masa kartları ---- */
+    .prepBox { width: min(560px, 100%); }
+    .prepRow { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: baseline; padding: 10px 0; border-top: 1px solid var(--border); }
+    .prepRow b { font-size: 25px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .prepRow strong { font-size: 19px; font-weight: 650; }
+    .prepRow small { display: block; color: var(--muted); font-size: 14px; }
+    .cardsBox { width: min(820px, 100%); }
+    .cardsBox .field { margin: 16px 0 6px; }
+    .cardsBox p { white-space: normal; font-size: 15px; }
+    .cardGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 18px 0; }
+    .tableCard { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; }
+    .tableCard .qr { width: 78px; height: 78px; padding: 5px; border-radius: 6px; background: #fff; }
+    .qr svg { display: block; width: 100%; height: 100%; }
+    .tableCard strong { font-size: 17px; }
+    .tableCard button { width: 100%; min-height: 36px; margin-top: 5px; padding: 5px 8px; font-size: 13px; }
+    #reportHead #exportBtn { margin-left: auto; align-self: center; }
+
+    /* ---- Yazdırma ---- */
+    #printArea { display: none; }
+    @media print {
+      body { display: block !important; background: #fff !important; color: #000 !important; }
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block; }
+      .slip { width: 72mm; margin: 0 auto; font-size: 12pt; }
+      .slip h2 { font-size: 17pt; text-align: center; } .slip p { margin: 1mm 0; text-align: center; font-size: 10pt; }
+      .slip div { display: flex; justify-content: space-between; gap: 4mm; padding: 1mm 0; }
+      .slip .sum { margin-top: 2mm; padding-top: 2mm; border-top: 1px solid #000; font-size: 14pt; font-weight: 700; }
+      .qrSheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+      .qrCard { break-inside: avoid; padding: 6mm 4mm; border: 1px dashed #999; border-radius: 4mm; text-align: center; }
+      .qrCard b { display: block; font-size: 15pt; } .qrCard strong { display: block; font-size: 19pt; }
+      .qrCard .qr { width: 38mm; height: 38mm; margin: 3mm auto; } .qrCard span { font-size: 10pt; }
+    }
+
+    @media (max-height: 720px) and (min-width: 1101px) { #rail { position: relative; height: auto; min-height: 100vh; gap: 12px; } }
+
+    /* ---- Küçük ekranlar: şerit üste geçer ---- */
+    @media (max-width: 1100px) {
+      body, body[data-view="login"] { grid-template-columns: minmax(0, 1fr); align-content: start; }
+      #rail, body[data-view="login"] #rail { position: relative; height: auto; flex-flow: row wrap; align-items: center; gap: 12px 16px; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--border); }
+      .brand, body[data-view="login"] .brand { margin: 0 auto 0 0; }
+      .brand span, body[data-view="login"] .brand span { margin-top: 4px; font-size: 13px; }
+      body[data-view="login"] .brand strong { font-size: 34px; }
+      #clock { font-size: 30px; text-align: right; }
+      #todayDate { margin-top: 2px; font-size: 13px; text-align: right; }
+      #rail button { width: auto; }
+      #tabs { flex: 1 1 260px; grid-template-columns: 1fr 1fr; }
+      #tabs button { width: 100%; background: var(--card-2); }
+      #railFoot { flex: 1 0 100%; margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+      body[data-view="login"] #railFoot { flex: none; }
+      #toolbar { display: flex; flex-wrap: wrap; align-items: center; }
+      #activeBadge { margin: 0 6px 0 0; }
+      .calendar { top: calc(100% + 8px); left: 0; }
+      main { padding: 16px; }
+      #login { place-content: start center; min-height: 0; padding-top: 8vh; }
+      #home { min-height: 0; grid-auto-rows: minmax(240px, auto); }
+      .floor { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .floor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .floor, #ordersList { gap: 10px; }
+      #home, #reportBody, #itemForm { grid-template-columns: minmax(0, 1fr); }
+      #home { grid-auto-rows: minmax(190px, auto); }
+      .choice { padding: 22px; }
+      .split .stat b { font-size: 21px; }
+      .choice svg { width: 38px; height: 38px; }
+      .seatFoot .actions { flex-wrap: wrap; }
+      .seatFoot .detailBtn { flex: 1; }
+    }
+    @media (max-width: 400px) { .floor { grid-template-columns: minmax(0, 1fr); } .payBox { padding: 20px 16px; } .payBox .stat { padding: 9px; } .payBox .stat b { font-size: 17px; } }
+    /* Kısa ekranda 17 masa sığsın */
+    @media (max-height: 800px) and (min-width: 1101px) {
+      main { padding-top: 12px; padding-bottom: 12px; }
+      #ordersList { gap: 10px; }
+      .floor { gap: 8px; }
+      h2.zone { font-size: 17px; }
+      .seatHead { padding: 5px 10px 4px; } .seatHead .no { font-size: 27px; }
+      .seatBody { padding: 5px 10px; } .seatFoot { padding: 0 10px 10px; }
+      .items li { font-size: 15px; padding: 3px 0; }
+      .total { padding: 6px 0; }
+      .seatFoot button { min-height: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body data-view="boot">
+  <aside id="rail">
+    <div class="brand"><strong>Capullo</strong><span>Garson paneli</span></div>
+
+    <div id="nowBlock" hidden>
+      <div id="clock"></div>
+      <div id="todayDate"></div>
+    </div>
+
+    <button type="button" class="btn-ghost" id="backBtn" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Geri
+    </button>
+
+    <nav id="tabs" aria-label="Bölümler" hidden>
+      <button type="button" id="tabActive" class="active">Aktif</button>
+      <button type="button" id="tabDone">Teslim Edilenler</button>
+      <button type="button" id="tabMenu">Menü</button>
+      <button type="button" id="tabReport">Rapor</button>
+    </nav>
+
+    <div class="picker" id="orderPicker" hidden></div>
+    <div class="picker" id="reportPicker" hidden></div>
+
+    <div id="railFoot">
+      <div class="muted" id="statusLine" role="status">Bağlanıyor…</div>
+      <div id="toolbar" hidden>
+        <span class="pill" id="activeBadge">0 Aktif</span>
+        <button type="button" class="btn-ghost" id="prepBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Hazırlık listesi</button>
+        <button type="button" class="btn-ghost" id="cardsBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M8 15.5a5 5 0 0 0 0-7M11.5 17a8 8 0 0 0 0-10"/></svg>Masa kartları</button>
+        <button type="button" class="btn-ghost" id="soundBtn" aria-pressed="true"></button>
+        <button type="button" class="btn-ghost" id="refreshBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L3.5 9.5M3.5 4.5v5h5M4 13a8 8 0 0 0 14.3 4l2.2-2.5M20.5 19.5v-5h-5"/></svg>Yenile
+        </button>
+        <button type="button" class="btn-ghost" id="themeBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 8l6.5-2.5M12 13l8.4-2M12 18l6.5-2.5"/></svg>Tema
+        </button>
+        <button type="button" class="btn-ghost" id="logoutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M15 8l4 4-4 4M19 12H9.5"/></svg>Çıkış
+        </button>
+      </div>
+      <button type="button" class="btn-ghost" id="installBtn" hidden>Uygulamayı Yükle</button>
+    </div>
+  </aside>
+
+  <main>
+    <div id="calls" role="status" hidden></div>
+    <div id="login" hidden>
+      <form id="loginForm" hidden>
+        <h1>Personel girişi</h1>
+        <label class="field" id="emailField">E-posta<input id="email" type="email" autocomplete="username" required /></label>
+        <label class="field">Şifre<input id="password" type="password" autocomplete="current-password" required /></label>
+        <button class="btn-ok">Giriş yap</button>
+        <button type="button" class="btn-ghost" id="otherUser" hidden>Farklı hesapla gir</button>
+      </form>
+      <div class="muted" id="loginStatus" role="status"></div>
+    </div>
+
+    <div id="home" hidden>
+      <button type="button" class="choice" id="goOrders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3v18l2.2-1.5L9.8 21l2.2-1.5 2.2 1.5 2.1-1.5 2.2 1.5V3l-2.2 1.5L14.2 3 12 4.5 9.8 3 7.7 4.5zM9 9h6M9 13h6"/></svg>
+        Siparişler<small id="homeOrdersInfo">Aktif ve teslim edilen siparişler</small>
+      </button>
+      <button type="button" class="choice" id="goManage">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8.5 16.5v-5M13 16.5V7.5M17.5 16.5v-3"/></svg>
+        Menü ve Rapor<small>Ürünleri yönet, gün sonu raporunu gör</small>
+      </button>
+    </div>
+
+    <div id="app" hidden>
+      <div id="ordersList"></div>
+
+      <section id="menuPanel" aria-label="Menü" hidden>
+        <div id="menuSearchRow">
+          <input id="menuSearch" type="search" placeholder="Menüde ara" autocomplete="off" aria-label="Menüde ara" />
+          <button type="button" id="newItemBtn" aria-expanded="false" aria-controls="itemForm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Yeni ürün
+          </button>
+        </div>
+        <form class="card" id="itemForm" hidden>
+          <strong id="formTitle">Yeni ürün ekle</strong>
+          <label class="field">Başlık<input id="itemCategory" list="categoryList" placeholder="Örneğin Tatlılar" maxlength="40" required /></label>
+          <datalist id="categoryList"></datalist>
+          <label class="field">Ürün adı<input id="itemName" maxlength="60" required /></label>
+          <label class="field">Fiyat (TL)<input id="itemPrice" type="number" min="0" max="100000" step="1" required /></label>
+          <label class="field wide">İçindekiler<input id="itemIngredients" maxlength="200" /></label>
+          <div class="row actions">
+            <button class="btn-ok" id="saveItemBtn">Kaydet</button>
+            <button type="button" class="btn-ghost" id="cancelEditBtn">Vazgeç</button>
+          </div>
+        </form>
+        <div id="menuCategories"></div>
+        <div id="menuList"></div>
+      </section>
+
+      <section id="reportPanel" aria-label="Rapor" hidden>
+        <div id="reportHead">
+          <h1>Gün sonu raporu</h1>
+          <span id="reportDayLabel"></span>
+          <button type="button" class="btn-ghost" id="exportBtn" hidden>Excel'e Aktar</button>
+        </div>
+        <div id="reportBody"></div>
+        <div id="insightBody"></div>
+        <div id="ratingBody"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="undoBar" role="status" hidden></div>
+  <div id="printArea" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Bu anahtar tarayıcıda görünebilir; güvenliği veritabanındaki RLS kuralları sağlar.
+    const SUPABASE_URL = "https://bjvywrdmlccjyfiwqrpe.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_3l4-7muH4y5mgnUnFKhpbw_9XBcwTcS";
+
+    const $ = (id) => document.getElementById(id);
+    const LABELS = { new: "Yeni Sipariş", prep: "Hazırlanıyor", done: "Teslim" };
+
+    let sb = null, audioCtx = null, liveChannel = null, pollTimer = null;
+    let orders = [], knownIds = null, userId = null, loadSeq = 0;
+    const flashing = new Set();
+    let currentTab = "active", section = "home";
+    let editingId = null, menuData = [], menuCategory = null, menuQuery = "";
+    let pickedDay = null, loadedDay = null, reportPicked = null, orderPicker = null, reportPicker = null; // pickedDay boşsa bugün gösterilir (gece yarısı kendiliğinden değişir)
+    const TABS = { active: "tabActive", done: "tabDone", menu: "tabMenu", report: "tabReport" };
+
+    function setStatusLine(text) { $("statusLine").textContent = $("loginStatus").textContent = text; }
+
+    // 12450 → "12.450 TL"
+    const money = value => `${(Number(value) || 0).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL`;
+
+    // Hatayı okunabilir yazıya çevirir ([object Object] görünmesin).
+    function errText(error) {
+      const text = [error?.message, error?.details, error?.hint, error?.code, error?.status]
+        .filter(v => (typeof v === "string" && v && v !== "{}" && v !== "[object Object]") || typeof v === "number")
+        .join(" · ");
+      if (text) return text;
+      try { return JSON.stringify(error, Object.getOwnPropertyNames(Object(error)).filter(k => k !== "stack")); }
+      catch { return String(error); }
+    }
+
+    function enableAudio() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch {}
+    }
+    document.addEventListener("click", enableAudio, { passive: true });
+
+    function beep() {
+      if (muted || !audioCtx || audioCtx.state !== "running") return;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "triangle"; osc.frequency.value = 920; gain.gain.value = 0.16;
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.22);
+    }
+
+    // Kullanıcı verisi her zaman textContent ile yazılır (XSS koruması).
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function formatTime(iso) {
+      return iso ? new Date(iso).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+    }
+
+    function announce(id) {
+      flashing.add(id);
+      setTimeout(() => flashing.delete(id), 1000);
+      beep();
+    }
+
+    async function refreshOrders() {
+      if (!userId) return;
+      refreshCalls();
+      const seq = ++loadSeq;
+      const day = pickedDay || today();
+      const dayStart = new Date(day + "T00:00:00+03:00"); // Türkiye saati
+      const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+      const query = () => sb.from("orders").select("*").order("created_at", { ascending: false });
+      try {
+        // Aktif siparişler ve açık hesaplar tarihten bağımsız; kapanan hesaplar seçili güne göre çekilir.
+        const pays = () => sb.from("payments").select("*").order("created_at", { ascending: false });
+        const [active, open, closed, openPays, closedPays] = await Promise.all([
+          query().neq("status", "done").limit(500),
+          query().eq("status", "done").is("closed_at", null).limit(1000),
+          query().eq("status", "done").gte("closed_at", dayStart.toISOString()).lt("closed_at", dayEnd.toISOString()).limit(1000),
+          pays().is("closed_at", null).limit(1000),
+          pays().gte("closed_at", dayStart.toISOString()).lt("closed_at", dayEnd.toISOString()).limit(1000),
+        ]);
+        if (seq !== loadSeq || !userId) return; // eski yanıtı yok say
+        if (active.error) throw active.error;
+        // Hesap bölümünde sorun olsa bile yeni siparişler ekrana düşmeye devam eder
+        const billError = open.error || closed.error || openPays.error || closedPays.error;
+        if (billError) console.error(billError);
+
+        const next = [...active.data, ...(open.data ?? []), ...(closed.data ?? [])];
+        if (knownIds) next.filter(o => o.status === "new" && !knownIds.has(o.id)).forEach(o => announce(o.id));
+        knownIds = new Set([...(knownIds || []), ...next.map(o => o.id)]);
+        orders = next;
+        payments = [...(openPays.data ?? []), ...(closedPays.data ?? [])];
+        loadedDay = day;
+        render();
+        setStatusLine(billError
+          ? "Siparişler geliyor, hesap bölümü çalışmıyor (supabase-tamir.sql): " + errText(billError)
+          : "Güncel · " + formatTime(new Date().toISOString()) + " · Ses için ekrana bir kez tıkla");
+      } catch (error) {
+        console.error(error);
+        setStatusLine("Siparişler okunamadı: " + errText(error));
+      }
+    }
+
+    async function setOrderStatus(id, status, button) {
+      const before = orders.filter(o => o.id === id).map(o => ({ ...o }));
+      button.disabled = true;
+      try {
+        const { data, error } = await sb.from("orders").update({ status }).eq("id", id).select("id");
+        if (error) throw error;
+        if (!data.length) throw new Error("Kayıt güncellenmedi (yetki yok veya silinmiş)");
+        if (status === "done") offerUndo(before);
+        await refreshOrders();
+      } catch (error) {
+        console.error(error);
+        notify("Durum değiştirilemedi: " + errText(error));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function cancelOrder(order, button) {
+      const summary = (Array.isArray(order.items) ? order.items : []).map(i => `${i?.qty ?? "?"}x ${i?.name ?? "?"}`).join("\n");
+      if (!await ask({ title: `${order.table_name ?? "Masa"} siparişi iptal edilsin mi?`, message: `${summary}\n\nBu işlem geri alınamaz.`, ok: "Siparişi İptal Et", danger: true })) return;
+      button.disabled = true;
+      try {
+        const { data, error } = await sb.from("orders").delete().eq("id", order.id).select("id");
+        if (error) throw error;
+        if (!data.length) throw new Error("Sipariş silinmedi (yetki yok veya zaten silinmiş)");
+        await refreshOrders();
+      } catch (error) {
+        console.error(error);
+        notify("Sipariş iptal edilemedi: " + errText(error));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    // Siparişten tek ürün iptal eder; son ürün de iptal edilirse sipariş silinir
+    async function cancelItem(order, item, btn) {
+      const table = tableName(order), qty = Number(item?.qty) || 1;
+      const answer = await ask({
+        title: `${item?.name ?? "Ürün"} iptal edilsin mi?`,
+        message: `${table} · bu siparişte ${qty} adet var.\nBu işlem geri alınamaz.`,
+        ok: qty > 1 ? "1 Adet İptal Et" : "Ürünü İptal Et", extra: qty > 1 ? `${qty} Adedin Hepsini İptal Et` : "", danger: true });
+      if (!answer) return;
+      btn.disabled = true;
+      try {
+        // Bu arada başka cihazda değişmiş olabilir: güncel hâli okunur
+        const now = await sb.from("orders").select("*").eq("id", order.id);
+        if (now.error) throw now.error;
+        const fresh = now.data[0];
+        if (!fresh) throw new Error("Sipariş zaten silinmiş");
+        if (fresh.status === "done") throw new Error("Sipariş teslim edilmiş, ürün iptal edilemez");
+        const items = itemsOf(fresh).map(i => ({ ...i }));
+        const line = items.find(i => lineKey(i) === lineKey(item));
+        if (!line) throw new Error("Bu ürün siparişte artık yok");
+        const removed = answer === "extra" ? Number(line.qty) || 1 : 1;
+        line.qty = (Number(line.qty) || 1) - removed;
+        const left = items.filter(i => i !== line || i.qty > 0);
+        const total = Math.max(0, (Number(fresh.total) || 0) - removed * (Number(line.price) || 0));
+        const query = left.length ? sb.from("orders").update({ items: left, total }) : sb.from("orders").delete();
+        ensure(await query.eq("id", order.id).neq("status", "done").select("id"));
+      } catch (error) {
+        console.error(error);
+        notify("Ürün iptal edilemedi: " + errText(error));
+      } finally {
+        btn.disabled = false;
+        await refreshOrders();
+      }
+    }
+
+    // Tarayıcının/Windows'un kutusu yerine ekranla aynı temada pencere
+    function ask({ title, message = "", amount = "", ok = "Tamam", extra = "", cancel = "Vazgeç", danger = false }) {
+      return new Promise(resolve => {
+        const overlay = el("div", "overlay dialog");
+        const box = el("div", "modal");
+        box.setAttribute("role", "alertdialog");
+        box.setAttribute("aria-modal", "true");
+        box.setAttribute("aria-label", title);
+        box.append(el("h3", "", title));
+        if (amount) box.append(el("div", "amount", amount));
+        if (message) box.append(el("p", "", message));
+        const row = el("div", "modalActions");
+        const done = result => { document.removeEventListener("keydown", onKey); overlay.remove(); resolve(result); };
+        const onKey = e => { if (e.key === "Escape") done(false); };
+        const okBtn = button(ok, danger ? "btn-danger" : "btn-ok", () => done(true));
+        let cancelBtn = null;
+        if (cancel) { cancelBtn = button(cancel, "btn-ghost", () => done(false)); row.append(cancelBtn); }
+        if (extra) { row.classList.add("stacked"); row.prepend(okBtn, button(extra, "btn-cancel", () => done("extra"))); }
+        else row.append(okBtn);
+        box.append(row);
+        overlay.append(box);
+        overlay.addEventListener("click", e => { if (e.target === overlay) done(false); });
+        document.addEventListener("keydown", onKey);
+        document.body.append(overlay);
+        (danger && cancelBtn ? cancelBtn : okBtn).focus();
+      });
+    }
+    const notify = message => ask({ title: "Uyarı", message, cancel: "" });
+
+    // ---- Yanlışlıkla "Teslim Edildi" denirse birkaç saniye içinde geri alınır ----
+    let undoTimer = null;
+    function hideUndo() { clearTimeout(undoTimer); $("undoBar").hidden = true; }
+    function offerUndo(before) {
+      if (!before.length) return;
+      const names = [...new Set(before.map(tableName))].join(", ");
+      const undo = button("Geri Al", "btn-ok", async b => {
+        clearTimeout(undoTimer);
+        b.disabled = true;
+        try {
+          for (const [status, list] of groupBy(before, o => o.status === "prep" ? "prep" : "new")) {
+            const { data, error } = await sb.from("orders").update({ status }).in("id", list.map(o => o.id)).eq("status", "done").is("closed_at", null).select("id");
+            if (error) throw error;
+            if (data.length !== list.length) throw new Error("Hesabı kapanmış sipariş geri alınamaz");
+          }
+        } catch (error) {
+          console.error(error);
+          notify("Geri alınamadı: " + errText(error));
+        } finally {
+          hideUndo();
+          refreshOrders();
+        }
+      });
+      $("undoBar").replaceChildren(el("span", "", `${names} teslim edildi`), undo);
+      $("undoBar").hidden = false;
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(hideUndo, 8000);
+    }
+
+    // ---- Masa çağrıları (supabase-yenilik.sql çalıştırılmadıysa sessizce kapalı kalır) ----
+    let calls = [], knownCalls = null, callChannel = null;
+    async function refreshCalls() {
+      const user = userId;
+      const { data, error } = await sb.from("capullo_calls").select("*").is("done_at", null).order("created_at");
+      if (user !== userId || !userId) return;
+      if (error) { calls = []; renderCalls(); return; }
+      if (!callChannel) callChannel = sb.channel("capullo-calls")
+        .on("postgres_changes", { event: "*", schema: "public", table: "capullo_calls" }, refreshCalls).subscribe();
+      if (data.some(c => !knownCalls?.has(c.id))) { beep(); setTimeout(beep, 300); }
+      knownCalls = new Set(data.map(c => c.id));
+      calls = data;
+      renderCalls();
+    }
+
+    function renderCalls() {
+      $("calls").hidden = !calls.length;
+      $("calls").replaceChildren(...calls.map(c => {
+        const box = el("div", "call"), text = el("div");
+        text.append(el("strong", "", c.table_name), " garson çağırıyor", el("small", "", `${formatTime(c.created_at)} · ${minutesSince(c.created_at)} dk önce`));
+        box.append(text, smallButton("Görüldü", "", async () => {
+          ensure(await sb.from("capullo_calls").update({ done_at: new Date().toISOString() }).eq("id", c.id).select("id"));
+          await refreshCalls();
+        }));
+        return box;
+      }));
+      updateTitle();
+      fitFloor();
+    }
+
+    // Sekme başka bir pencerenin arkasındayken de bekleyen iş görünür
+    function updateTitle() {
+      const waiting = orders.filter(o => o.status === "new").length + calls.length;
+      document.title = (waiting ? `(${waiting}) ` : "") + "Capullo — Garson Paneli";
+    }
+
+    // ---- Ses ve ekran ----
+    let muted = false;
+    try { muted = localStorage.getItem("garsonMuted") === "1"; } catch {}
+    function renderSound() {
+      $("soundBtn").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>'
+        + (muted ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/>' : '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>') + "</svg>";
+      $("soundBtn").append(muted ? "Ses kapalı" : "Ses açık");
+      $("soundBtn").setAttribute("aria-pressed", String(!muted));
+    }
+    function toggleSound() {
+      muted = !muted;
+      try { localStorage.setItem("garsonMuted", muted ? "1" : "0"); } catch {}
+      renderSound();
+      beep();
+    }
+    const REMIND_MINUTES = 5; // bu kadar dakikadır dokunulmayan yeni sipariş dakikada bir yeniden seslenir
+    function remindLate() {
+      if (orders.some(o => o.status === "new" && minutesSince(o.created_at) >= REMIND_MINUTES)) { beep(); setTimeout(beep, 300); }
+    }
+    let wakeLock = null;
+    async function keepAwake() { // panel açıkken ekran kararmasın (destekleyen tarayıcılarda)
+      if (!userId || wakeLock || document.hidden || !navigator.wakeLock) return;
+      try { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } catch {}
+    }
+
+    // ---- Hazırlık listesi: bütün masalardan aynı ürünler tek satırda ----
+    let prepOpen = false;
+    function renderPrep() {
+      const old = document.getElementById("prep");
+      if (!prepOpen || section !== "orders") { prepOpen = false; old?.remove(); return; }
+      const active = orders.filter(o => o.status !== "done").sort((a, b) => a.created_at.localeCompare(b.created_at));
+      const map = new Map();
+      for (const o of active) for (const i of itemsOf(o)) {
+        const row = map.get(i?.name) ?? { qty: 0, tables: new Map() };
+        const qty = Number(i?.qty) || 0;
+        row.qty += qty;
+        row.tables.set(tableName(o), (row.tables.get(tableName(o)) || 0) + qty);
+        map.set(i?.name, row);
+      }
+      const close = () => { prepOpen = false; renderPrep(); };
+      const overlay = old ?? el("div", "overlay"), box = old?.querySelector(".modal") ?? el("div", "modal prepBox"), scroll = box.scrollTop;
+      overlay.id = "prep";
+      box.replaceChildren(el("h3", "", "Hazırlık listesi"), el("p", "", map.size ? "Bekleyen bütün siparişlerin toplamı. Yeni sipariş geldikçe kendiliğinden güncellenir." : "Bekleyen sipariş yok."));
+      const list = el("div");
+      list.style.marginTop = "14px";
+      for (const [name, row] of [...map].sort((a, b) => b[1].qty - a[1].qty)) {
+        const line = el("div", "prepRow"), text = el("div");
+        text.append(el("strong", "", name ?? "?"), el("small", "", [...row.tables].map(([t, q]) => row.tables.size > 1 && q > 1 ? `${t} (${q})` : t).join(", ")));
+        line.append(el("b", "", row.qty + "x"), text);
+        list.append(line);
+      }
+      const notes = active.filter(o => o.note).map(o => el("div", "note", `${tableName(o)}: ${o.note}`));
+      if (notes.length) list.append(el("h4", "", "Notlar"), ...notes);
+      box.append(list, button("Kapat", "btn-ghost closeDetail", close));
+      box.scrollTop = scroll;
+      if (old) return;
+      overlay.append(box);
+      overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+      document.body.append(overlay);
+    }
+
+    // ---- Yazdırma ----
+    function printNodes(...nodes) {
+      $("printArea").replaceChildren(...nodes);
+      window.print();
+    }
+    function printBill(name, lines, pays, delivered) {
+      const slip = el("div", "slip");
+      const row = (a, b, cls) => { const d = el("div", cls); d.append(el("span", "", a), el("span", "", b)); return d; };
+      slip.append(el("h2", "", "Capullo"), el("p", "", `${name} · ${new Date().toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "short", timeStyle: "short" })}`),
+        ...billLines(delivered, []).map(i => row(`${i.qty} x ${i.name}`, money(i.qty * i.price))));
+      if (pays.length) slip.append(row("Toplam", money(sumOf(delivered)), "sum"), row("Ödenen", money(amountSum(pays))));
+      slip.append(row(pays.length ? "Kalan" : "Toplam", money(linesSum(lines)), "sum"), el("p", "", "Bilgi amaçlıdır, mali değeri yoktur."));
+      printNodes(slip);
+    }
+
+    // ---- Masa kartları: her masanın linki, QR kodu ve NFC yazımı ----
+    const tableSlug = name => name.toLocaleLowerCase("tr-TR").replace("ç", "c").replace(/\s+/g, "");
+    function defaultMenuUrl() {
+      let saved = "";
+      try { saved = localStorage.getItem("capulloMenuUrl") || ""; } catch {}
+      return saved || new URL("./", location.href).href;
+    }
+    function tableUrl(base, name) {
+      const url = new URL(base);
+      url.searchParams.set("masa", tableSlug(name));
+      url.hash = "";
+      return url.href;
+    }
+    function qrNode(text) {
+      const code = window.qrcode(0, "M");
+      code.addData(text);
+      code.make();
+      const node = el("div", "qr");
+      node.innerHTML = code.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); // yalnızca siyah kareler, metin içermez
+      return node;
+    }
+    function loadQr() {
+      if (window.qrcode) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+        script.integrity = "sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k";
+        script.crossOrigin = "anonymous";
+        script.onload = resolve;
+        script.onerror = () => { script.remove(); reject(new Error("QR aracı yüklenemedi, interneti kontrol edin")); };
+        document.head.append(script);
+      });
+    }
+    async function writeNfc(name, url) {
+      const stop = new AbortController();
+      let written = false;
+      const waiting = ask({ title: `${name} kartını telefonun arkasına yaklaştır`, message: "Yazılana kadar kartı çekme.", ok: "Vazgeç", cancel: "" }).then(() => { if (!written) stop.abort(); });
+      try {
+        await new window.NDEFReader().write({ records: [{ recordType: "url", data: url }] }, { signal: stop.signal });
+        written = true;
+        [...document.querySelectorAll(".overlay.dialog")].pop()?.remove();
+        await ask({ title: `${name} kartı hazır`, message: "Kartı telefona okutup doğru masanın açıldığını kontrol et.", cancel: "" });
+      } catch (error) {
+        if (error.name === "AbortError") return waiting;
+        [...document.querySelectorAll(".overlay.dialog")].pop()?.remove();
+        notify("Kart yazılamadı: " + errText(error));
+      }
+    }
+    async function cardsDialog() {
+      try { await loadQr(); } catch (error) { return notify(errText(error)); }
+      const names = ZONES.flatMap(z => Array.from({ length: z.count }, (_, i) => `${z.name} ${i + 1}`));
+      const canWrite = "NDEFReader" in window;
+      const overlay = el("div", "overlay"), box = el("div", "modal cardsBox"), grid = el("div", "cardGrid");
+      const close = () => overlay.remove();
+      const field = el("label", "field", "Müşteri menüsünün adresi"), input = el("input");
+      input.type = "url";
+      input.value = defaultMenuUrl();
+      field.append(input);
+      const valid = () => { try { return /^https?:$/.test(new URL(input.value.trim()).protocol); } catch { return false; } };
+      const print = button("QR Kartlarını Yazdır", "btn-ok", () => {
+        const sheet = el("div", "qrSheet");
+        for (const name of names) {
+          const card = el("div", "qrCard");
+          card.append(el("b", "", "Capullo"), qrNode(tableUrl(input.value.trim(), name)), el("strong", "", name), el("span", "", "Okutun, menüden sipariş verin"));
+          sheet.append(card);
+        }
+        printNodes(sheet);
+      });
+      const draw = () => {
+        print.disabled = !valid();
+        if (!valid()) return grid.replaceChildren(el("p", "", "Geçerli bir adres yaz. Örnek: https://kullanici.github.io/capullo/"));
+        const base = input.value.trim();
+        try { localStorage.setItem("capulloMenuUrl", base); } catch {}
+        grid.replaceChildren(...names.map(name => {
+          const url = tableUrl(base, name), card = el("div", "tableCard"), side = el("div");
+          side.append(el("strong", "", name), smallButton("Linki Kopyala", "btn-ghost", async () => {
+            await navigator.clipboard.writeText(url);
+            await ask({ title: `${name} linki kopyalandı`, message: url, cancel: "" });
+          }));
+          if (canWrite) side.append(button("NFC Karta Yaz", "btn-ok", () => writeNfc(name, url)));
+          card.append(qrNode(url), side);
+          return card;
+        }));
+      };
+      input.addEventListener("input", draw);
+      box.append(el("h3", "", "Masa kartları"),
+        el("p", "", canWrite ? "Her masanın kendi linki var. NFC karta doğrudan bu telefondan yazabilir ya da QR olarak yazdırabilirsin."
+          : "Her masanın kendi linki var. NFC karta yazmak için bu ekranı Android telefonda Chrome ile aç ya da linki kopyalayıp bir NFC uygulamasıyla yaz."),
+        field, grid, print, button("Kapat", "btn-ghost closeDetail", close));
+      print.style.width = "100%";
+      draw();
+      overlay.append(box);
+      overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+      document.body.append(overlay);
+    }
+
+    // ---- Günün ödemelerini Excel'in açtığı CSV dosyasına yazar ----
+    let exportRows = null; // { day, list }
+    function exportReport() {
+      if (!exportRows) return;
+      const cell = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replaceAll('"', '""')}"`; }; // formül olarak çalışmasın
+      const amount = v => String(Number(v) || 0).replace(".", ",");
+      const lines = [["Tarih", "Saat", "Masa", "Ödeme türü", "Tutar (TL)", "Ürünler"].map(cell).join(";"),
+        ...[...exportRows.list].reverse().map(p => [cell(exportRows.day), cell(formatTime(p.created_at)), cell(p.table_name), cell(METHODS[p.method] ?? p.method), amount(p.amount),
+          cell((Array.isArray(p.items) ? p.items : []).map(i => `${i.qty}x ${i.name}`).join(", "))].join(";")),
+        [cell("Toplam"), "", "", "", amount(amountSum(exportRows.list)), ""].join(";")];
+      const link = el("a");
+      link.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+      link.download = `capullo-${exportRows.day}.csv`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    }
+
+    const ZONES = [{ name: "Salon", count: 5, cols: 5 }, { name: "Bahçe", count: 12, cols: 5 }];
+    const METHODS = { cash: "Nakit", card: "Kart", unknown: "Türü belirsiz" };
+    let payments = [];
+    let payState = null; // açık ödeme penceresi: { table, sel: Map }
+    const LATE_MINUTES = 10; // bu kadar dakikadır bekleyen sipariş kırmızı görünür
+    let detailTable = null; // ayrıntı penceresi açık olan masa
+
+    const tableName = o => o.table_name || "Masa ?";
+    const itemsOf = o => Array.isArray(o.items) ? o.items : [];
+    const sumOf = list => list.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+    const oldest = list => list.reduce((min, o) => o.created_at < min ? o.created_at : min, list[0].created_at);
+    const minutesSince = iso => Math.max(0, Math.floor((Date.now() - new Date(iso)) / 60000));
+    const byTableName = (a, b) => a.localeCompare(b, "tr", { numeric: true });
+
+    function groupBy(list, key) {
+      const map = new Map();
+      for (const o of list) {
+        const k = key(o);
+        if (!map.has(k)) map.set(k, []);
+        map.get(k).push(o);
+      }
+      return map;
+    }
+
+    // onCancel verilirse her ürünün yanında iptal düğmesi olur
+    function itemList(items, onCancel) {
+      const list = el("ul", "items" + (onCancel ? " cancellable" : ""));
+      list.append(...items.map(i => {
+        const line = el("li");
+        line.append(el("span", "qty", `${i?.qty ?? "?"}x`), " ", el("span", "name", i?.name ?? "?"));
+        if (onCancel) line.append(crossButton(`${i?.name ?? "Ürün"} iptal et`, b => onCancel(i, b)));
+        return line;
+      }));
+      return list;
+    }
+
+    // Hesapta aynı ürün tek satırda toplanır (2x Latte + 1x Latte = 3x Latte)
+    function mergedItems(list) {
+      const map = new Map();
+      for (const o of list) for (const i of itemsOf(o)) {
+        const key = `${i?.name}|${i?.price}`;
+        const found = map.get(key);
+        if (found) found.qty += Number(i?.qty) || 0;
+        else map.set(key, { name: i?.name, qty: Number(i?.qty) || 0 });
+      }
+      return [...map.values()];
+    }
+
+    function totalRow(label, amount) {
+      const row = el("div", "total");
+      row.append(el("span", "", label), el("strong", "", money(amount)));
+      return row;
+    }
+
+    function button(label, className, onClick) {
+      const node = el("button", className, label);
+      node.type = "button";
+      node.addEventListener("click", () => onClick(node));
+      return node;
+    }
+
+    function crossButton(label, onClick) {
+      const node = button("", "cross", onClick);
+      node.setAttribute("aria-label", label);
+      node.title = label;
+      node.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+      return node;
+    }
+
+    // Birden fazla siparişi birlikte günceller (hepsini teslim et, masayı kapat, geri aç)
+    async function updateOrders(list, values, btn, failText) {
+      const before = list.map(o => ({ ...o }));
+      btn.disabled = true;
+      try {
+        const { data, error } = await sb.from("orders").update(values).in("id", list.map(o => o.id)).select("id");
+        if (error) throw error;
+        if (data.length !== list.length) throw new Error("Bazı kayıtlar güncellenmedi (yetki yok veya silinmiş)");
+        if (values.status === "done") offerUndo(before);
+      } catch (error) {
+        console.error(error);
+        notify(failText + ": " + errText(error));
+      } finally {
+        btn.disabled = false;
+        await refreshOrders();
+      }
+    }
+
+    const lineKey = i => `${i?.name}|${Number(i?.price) || 0}`;
+    const openPayments = name => payments.filter(p => !p.closed_at && p.table_name === name);
+    const linesSum = lines => lines.reduce((sum, i) => sum + i.qty * i.price, 0);
+    const amountSum = list => list.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    const methodText = list => Object.keys(METHODS)
+      .map(m => [m, amountSum(list.filter(p => p.method === m))])
+      .filter(([, amount]) => amount > 0)
+      .map(([m, amount]) => `${METHODS[m]} ${money(amount)}`).join(" · ");
+
+    // Hesapta ödenmemiş kalan ürünler (birim fiyatıyla)
+    function billLines(delivered, pays) {
+      const map = new Map();
+      for (const o of delivered) for (const i of itemsOf(o)) {
+        const line = map.get(lineKey(i)) ?? { name: i?.name ?? "?", price: Number(i?.price) || 0, qty: 0 };
+        line.qty += Number(i?.qty) || 0;
+        map.set(lineKey(i), line);
+      }
+      for (const p of pays) for (const i of p.items || []) {
+        const line = map.get(lineKey(i));
+        if (line) line.qty -= Number(i?.qty) || 0;
+      }
+      return [...map.values()].filter(line => line.qty > 0);
+    }
+
+    function billList(lines) {
+      const list = el("ul", "items bill");
+      list.append(...lines.map(i => {
+        const row = el("li");
+        const name = el("span", "name", i.name);
+        name.append(el("small", "", `tanesi ${money(i.price)}`));
+        row.append(el("span", "qty", `${i.qty}x`), name, el("span", "lineTotal", money(i.qty * i.price)));
+        return row;
+      }));
+      return list;
+    }
+
+    // İleride akıllı POS buraya bağlanacak: tutar cihaza gönderilir, onay gelirse true döner
+    async function collectCard(amount) { return true; }
+
+    async function callDb(fn, args, failText) {
+      try {
+        const { error } = await sb.rpc(fn, args);
+        if (error) throw error;
+        return true;
+      } catch (error) {
+        console.error(error);
+        await notify(failText + ": " + errText(error));
+        return false;
+      } finally {
+        await refreshOrders();
+      }
+    }
+
+    async function pay(name, lines, method) {
+      const state = payState;
+      if (!state || state.busy || !lines.length) return;
+      state.busy = true;
+      try {
+        const amount = linesSum(lines);
+        const ok = await ask({ title: `${name} · ${METHODS[method]} ödeme`, amount: money(amount),
+          message: lines.map(i => `${i.qty}x ${i.name}`).join("\n"), ok: method === "cash" ? "Nakit Alındı" : "Kartla Alındı" });
+        if (!ok || (method === "card" && !await collectCard(amount))) return;
+        if (await callDb("pay_table", { p_table: name, p_items: lines, p_method: method }, "Ödeme kaydedilemedi")) state.sel.clear();
+      } finally {
+        state.busy = false;
+        renderPay();
+      }
+    }
+
+    async function undoPayment(p) {
+      if (!await ask({ title: "Ödeme geri alınsın mı?", amount: money(p.amount), message: `${METHODS[p.method]} · ${formatTime(p.created_at)}`, ok: "Geri Al", danger: true })) return;
+      await callDb("undo_payment", { p_id: p.id }, "Ödeme geri alınamadı");
+    }
+
+    async function reopenBill(name, closedAt, amount) {
+      if (!await ask({ title: `${name} hesabı yeniden açılsın mı?`, amount: money(amount), ok: "Geri Aç" })) return;
+      await callDb("reopen_bill", { p_table: name, p_closed_at: closedAt }, "Hesap açılamadı");
+    }
+
+    // Hesap alma penceresi: garson ödenecek ürünleri seçer, nakit ya da kart der
+    function renderPay() {
+      // Pencere her dokunuşta yeniden kurulmaz: hesap değişmediyse yalnızca sayılar ve düğmeler güncellenir
+      const old = document.getElementById("pay");
+      if (!payState) { old?.remove(); return; }
+      const name = payState.table;
+      const delivered = orders.filter(o => o.status === "done" && !o.closed_at && tableName(o) === name);
+      if (!delivered.length || section !== "orders" || currentTab !== "done") { payState = null; old?.remove(); return; }
+      const pays = openPayments(name);
+      const lines = billLines(delivered, pays);
+      const sel = payState.sel;
+      for (const [key, qty] of sel) { // başka cihazdan ödeme alındıysa seçim küçülür
+        const line = lines.find(i => lineKey(i) === key);
+        if (!line) sel.delete(key); else if (qty > line.qty) sel.set(key, line.qty);
+      }
+      const signature = JSON.stringify([name, sumOf(delivered), lines, pays.map(p => [p.id, p.amount])]);
+      if (old && old.signature === signature) return old.sync();
+
+      const chosen = () => lines.filter(i => sel.get(lineKey(i)) > 0).map(i => ({ name: i.name, price: i.price, qty: sel.get(lineKey(i)) }));
+      const overlay = old ?? el("div", "overlay");
+      overlay.id = "pay";
+      overlay.signature = signature;
+      const box = old?.querySelector(".modal") ?? el("div", "modal payBox");
+      const scroll = box.scrollTop;
+      box.replaceChildren();
+      const updates = []; // seçim değişince çalışan küçük güncellemeler
+      const sync = overlay.sync = () => updates.forEach(update => update());
+      const setText = (node, text) => { if ((node._target ?? node.textContent) !== text) node.textContent = text; };
+      const close = () => { payState = null; renderPay(); };
+      const stats = el("div", "stats");
+      for (const [kind, label, value] of [["", "Toplam hesap", sumOf(delivered)], ["paid", "Ödenen", amountSum(pays)], ["rest", "Kalan", linesSum(lines)]]) {
+        const stat = el("div", "stat " + kind);
+        stat.append(el("span", "", label), el("b", "", money(value)));
+        stats.append(stat);
+      }
+      box.append(el("h3", "", `${name} · Hesap`), stats);
+      for (const line of lines) {
+        const key = lineKey(line), picked = () => sel.get(key) ?? 0;
+        const row = el("div", "payLine");
+        const label = el("div", "payName", line.name);
+        label.append(el("small", "", `tanesi ${money(line.price)}, hesapta ${line.qty} adet`));
+        const step = d => { sel.set(key, Math.min(line.qty, Math.max(0, picked() + d))); sync(); };
+        const minus = button("−", "btn-ghost step", () => step(-1));
+        const plus = button("+", "btn-ghost step", () => step(1));
+        const count = el("span", "picks", String(picked()));
+        updates.push(() => {
+          row.classList.toggle("picked", picked() > 0);
+          minus.disabled = !picked();
+          plus.disabled = picked() >= line.qty;
+          setText(count, String(picked()));
+        });
+        minus.setAttribute("aria-label", line.name + " azalt");
+        plus.setAttribute("aria-label", line.name + " ekle");
+        row.append(label, minus, count, plus);
+        box.append(row);
+      }
+      if (lines.length) {
+        const quick = el("div", "modalActions");
+        quick.append(
+          button("Tümünü Seç", "btn-ghost", () => { lines.forEach(i => sel.set(lineKey(i), i.qty)); sync(); }),
+          button("Temizle", "btn-ghost", () => { sel.clear(); sync(); }));
+        const methods = el("div", "modalActions");
+        const cash = button("Nakit Al", "btn-cash", () => pay(name, chosen(), "cash"));
+        const card = button("Kart Al", "btn-card", () => pay(name, chosen(), "card"));
+        const amount = el("div", "amount", money(linesSum(chosen())));
+        updates.push(() => {
+          cash.disabled = card.disabled = !chosen().length;
+          setText(amount, money(linesSum(chosen())));
+        });
+        methods.append(cash, card);
+        box.append(quick, amount, el("div", "muted", "seçilen tutar"), methods);
+      } else box.append(el("p", "", "Teslim edilen ürünlerin tamamı ödendi."));
+      if (pays.length) {
+        box.append(el("h4", "", "Alınan ödemeler"));
+        for (const p of pays) {
+          const row = el("div", "payDone");
+          row.append(el("span", "", `${formatTime(p.created_at)} · ${METHODS[p.method]} · ${money(p.amount)}`),
+            button("Geri Al", "btn-ghost", () => undoPayment(p)));
+          box.append(row);
+        }
+      }
+      box.append(button("Adisyon Yazdır", "btn-ghost closeDetail", () => printBill(name, lines, pays, delivered)), button("Kapat", "btn-ghost closeDetail", close));
+      sync();
+      if (!old) {
+        overlay.append(box);
+        overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+        document.body.append(overlay);
+      }
+      box.scrollTop = scroll;
+    }
+
+    function panel(name, className, pill) {
+      const card = el("div", "card order " + className);
+      const head = el("div", "row head");
+      head.append(el("strong", "", name), el("span", "pill", pill));
+      card.append(head);
+      return card;
+    }
+
+    // Aktif sekmesi: masanın bekleyen bütün siparişleri tek panelde
+    function activePanel(name, list) {
+      list.sort((a, b) => a.created_at.localeCompare(b.created_at));
+      const anyNew = list.some(o => o.status === "new");
+      const card = panel(name, anyNew ? "new" : "prep", list.length > 1 ? `${list.length} sipariş` : LABELS[list[0].status] ?? LABELS.new);
+      for (const o of list) {
+        const status = o.status === "prep" ? "prep" : "new";
+        const block = el("div", `ticket ${status}${flashing.has(o.id) ? " flash" : ""}`);
+        const minutes = minutesSince(o.created_at);
+        const top = el("div", "row ticketHead");
+        top.append(
+          el("span", "when" + (minutes >= LATE_MINUTES ? " late" : ""), `${formatTime(o.created_at)} · ${minutes} dk`),
+          el("span", "state", LABELS[status]));
+        block.append(top, itemList(itemsOf(o), (i, b) => cancelItem(o, i, b)));
+        if (o.note) block.append(el("div", "note", "Not: " + o.note));
+        const actions = el("div", "row actions");
+        if (status === "new") actions.append(button("Hazırlanıyor", "btn-ghost", b => setOrderStatus(o.id, "prep", b)));
+        actions.append(button("Teslim Edildi", "btn-ok", b => setOrderStatus(o.id, "done", b)));
+        block.append(actions, button("Siparişi İptal Et", "btn-cancel", b => cancelOrder(o, b)));
+        card.append(block);
+      }
+      if (list.length > 1) card.append(button("Hepsini Teslim Et", "btn-ok wideBtn", b => updateOrders(list, { status: "done" }, b, "Durum değiştirilemedi")));
+      return card;
+    }
+
+    function closedPanel(list, busy) {
+      const name = tableName(list[0]), closedAt = list[0].closed_at;
+      const card = panel(name, "closed", "Kapandı " + formatTime(closedAt));
+      const pays = payments.filter(p => p.closed_at === closedAt && p.table_name === name);
+      const amount = pays.length ? amountSum(pays) : sumOf(list);
+      card.append(itemList(mergedItems(list)), totalRow("Alınan", amount));
+      if (pays.length) card.append(el("div", "muted", methodText(pays)));
+      // Masada yeni bir hesap varken eskisi açılırsa iki müşteri karışır, buton bu yüzden gizlenir
+      if (!busy) card.append(button("Yanlışlıkla kapattım, geri aç", "btn-ghost wideBtn", () => reopenBill(name, closedAt, amount)));
+      return card;
+    }
+
+    // Salon ve Bahçe masaları; listede olmayan eski adlar "Diğer" altında görünür
+    function tableZones(lists) {
+      const zones = ZONES.map(z => ({ ...z, tables: Array.from({ length: z.count }, (_, i) => `${z.name} ${i + 1}`) }));
+      const known = new Set(zones.flatMap(z => z.tables));
+      const other = [...new Set(lists.map(tableName))].filter(n => !known.has(n)).sort(byTableName);
+      if (other.length) zones.push({ name: "Diğer", cols: 5, tables: other });
+      return zones;
+    }
+
+    // Masa kutusu: mode "active" bekleyen siparişleri, "open" hesabı gösterir
+    function seat(name, mode, waiting, delivered) {
+      waiting.sort((a, b) => a.created_at.localeCompare(b.created_at));
+      const all = [...waiting, ...delivered];
+      const pays = openPayments(name);
+      const left = billLines(delivered, pays);
+      const state = waiting.some(o => o.status === "new") ? "new" : waiting.length ? "prep" : delivered.length ? "open" : "empty";
+      const card = el("div", `seat ${state}${waiting.some(o => flashing.has(o.id)) ? " flash" : ""}`);
+      card.dataset.table = name;
+      const head = el("div", "seatHead");
+      const title = el("strong");
+      const parts = name.match(/^(.*\S)\s+(\d+)$/); // "Bahçe 12" → numara uzaktan okunacak kadar büyük
+      if (parts) title.append(el("span", "", parts[1]), " ", el("span", "no", parts[2]));
+      else title.textContent = name;
+      head.append(title, el("span", "state", { new: "Yeni sipariş", prep: "Hazırlanıyor", open: "Dolu", empty: "Boş" }[state]));
+      const body = el("div", "seatBody");
+      const foot = el("div", "seatFoot");
+      const list = mode === "active" ? waiting : delivered;
+      const openPay = () => { payState = { table: name, sel: new Map() }; renderPay(); };
+
+      if (mode === "active") {
+        for (const o of waiting) {
+          const minutes = minutesSince(o.created_at);
+          const top = el("div", "orderTop");
+          top.append(el("span", "when" + (minutes >= LATE_MINUTES ? " late" : ""), `${formatTime(o.created_at)} · ${minutes} dk${o.status === "prep" ? " · hazırlanıyor" : ""}`),
+            button("İptal Et", "cancelOrder", b => cancelOrder(o, b)));
+          body.append(top, itemList(itemsOf(o), (i, b) => cancelItem(o, i, b)));
+          if (o.note) body.append(el("div", "note", "Not: " + o.note));
+        }
+      } else if (left.length) body.append(billList(left));
+      else if (delivered.length) body.append(el("div", "empty", "Tamamı ödendi"));
+
+      if (!list.length) body.append(el("div", "empty", mode === "active" ? (delivered.length ? "Bekleyen sipariş yok" : "Boş") : (waiting.length ? "Teslim bekliyor" : "Boş")));
+      if (mode === "open" && delivered.length && waiting.length) body.append(el("div", "note", `${waiting.length} sipariş teslim bekliyor.`));
+
+      if (mode === "open" ? delivered.length : all.length) foot.append(totalRow(mode === "open" ? "Kalan hesap" : "Masa toplamı", linesSum(left) + (mode === "open" ? 0 : sumOf(waiting))));
+      if (mode === "open" && pays.length) foot.append(el("div", "muted paid", "Ödenen: " + methodText(pays)));
+      if (mode === "active" && waiting.length) {
+        const row = el("div", "row actions");
+        row.append(
+          button("Detay", "btn-ghost detailBtn", () => { detailTable = name; renderDetail(); }),
+          button(waiting.length > 1 ? "Hepsini Teslim Et" : "Teslim Edildi", "btn-ok", b => updateOrders(waiting, { status: "done" }, b, "Durum değiştirilemedi")));
+        foot.append(row);
+      }
+      if (mode === "open" && delivered.length) {
+        if (left.length) foot.append(button("Hesap Al", "btn-ok wideBtn", openPay));
+        else {
+          if (pays.length) foot.append(button("Ödemeler", "btn-ghost wideBtn", openPay));
+          // Her şey ödendi ama masa açık kaldıysa (ör. bekleyen sipariş iptal edildi)
+          if (!waiting.length) foot.append(button("Masayı Kapat", "btn-ok wideBtn", () => callDb("pay_table", { p_table: name, p_items: [], p_method: "cash" }, "Masa kapatılamadı")));
+        }
+      }
+      card.append(head, body, foot);
+      return card;
+    }
+
+    // Bir masanın ayrıntısı: sipariş sipariş Hazırlanıyor / Teslim / İptal
+    function renderDetail() {
+      const old = document.getElementById("detail");
+      const list = orders.filter(o => o.status !== "done" && tableName(o) === detailTable);
+      if (!detailTable || !list.length || section !== "orders" || currentTab !== "active") { detailTable = null; old?.remove(); return; }
+      const overlay = old ?? el("div", "overlay");
+      overlay.id = "detail";
+      const box = old?.querySelector(".modal") ?? el("div", "modal detailBox"), scroll = box.scrollTop;
+      const close = () => { detailTable = null; renderDetail(); };
+      box.replaceChildren(button("Kapat", "btn-ghost closeDetail", close), activePanel(detailTable, list));
+      box.scrollTop = scroll;
+      if (old) return;
+      overlay.append(box);
+      overlay.addEventListener("click", e => { if (e.target === overlay) close(); });
+      document.body.append(overlay);
+    }
+
+    // Salon ve Bahçe kutuları aynı boyuttadır; ekrana sığacak kadar büyür.
+    function fitFloor() {
+      const floors = [...document.querySelectorAll(".floor")];
+      if (!floors.length || $("ordersList").hidden) return;
+      const top = floors[0].getBoundingClientRect().top + window.scrollY;
+      const rows = ZONES.reduce((sum, z) => sum + Math.ceil(z.count / z.cols), 0);
+      const free = window.innerHeight - top - 14 - 74; // 74: Bahçe başlığı ve satır araları
+      const row = window.innerWidth > 1100 ? Math.max(196, Math.floor(free / rows)) : 150;
+      const setRow = px => floors.forEach(f => f.style.setProperty("--row", px + "px"));
+      setRow(row);
+      // Bütün kutular en dolu masanın boyunu alır; aşırı uzun siparişte yalnızca o sıra uzar
+      const tallest = Math.max(...[...document.querySelectorAll(".seat")].map(x => x.offsetHeight));
+      if (window.innerWidth > 1100 && tallest > row) setRow(Math.min(tallest, Math.round(row * 1.8)));
+    }
+
+    function render() {
+      const active = orders.filter(o => o.status !== "done");
+      const open = orders.filter(o => o.status === "done" && !o.closed_at);
+      const day = pickedDay || today();
+      const loading = loadedDay !== day;
+      const closed = loading ? [] : orders.filter(o => o.status === "done" && o.closed_at);
+      const openTables = groupBy(open, tableName);
+      const activeTables = groupBy(active, tableName);
+
+      $("activeBadge").textContent = `${active.length} Aktif`;
+      $("tabActive").replaceChildren("Aktif ", el("span", "count", String(active.length)));
+      $("tabDone").replaceChildren("Teslim Edilenler ", el("span", "count", String(openTables.size)));
+      $("homeOrdersInfo").textContent = `${active.length} aktif sipariş · ${new Set([...activeTables.keys(), ...openTables.keys()]).size} dolu masa`;
+      const manage = currentTab === "menu" || currentTab === "report";
+      for (const [tab, id] of Object.entries(TABS)) {
+        $(id).classList.toggle("active", tab === currentTab);
+        $(id).hidden = manage !== (tab === "menu" || tab === "report"); // yalnızca seçilen bölümün sekmeleri
+      }
+
+      $("ordersList").hidden = currentTab !== "active" && currentTab !== "done";
+      document.body.classList.toggle("floorView", section === "orders");
+      $("menuPanel").hidden = currentTab !== "menu";
+      $("reportPanel").hidden = currentTab !== "report";
+
+      const showDone = currentTab === "done";
+      $("orderPicker").hidden = !(section === "orders" && showDone);
+      $("reportPicker").hidden = !(section === "manage" && currentTab === "report");
+
+      const bills = [...groupBy(closed, o => `${o.closed_at}|${tableName(o)}`).values()]
+        .sort((a, b) => b[0].closed_at.localeCompare(a[0].closed_at));
+
+      const zones = tableZones([...active, ...open]);
+      const floor = mode => zones.flatMap(zone => {
+        const grid = el("div", "floor");
+        grid.style.setProperty("--cols", zone.cols);
+        grid.append(...zone.tables.map(n => seat(n, mode, [...(activeTables.get(n) ?? [])], openTables.get(n) ?? [])));
+        return [el("h2", "group zone", zone.name), grid];
+      });
+      const nodes = [];
+      if (showDone) {
+        if (day === today()) nodes.push(...floor("open"));
+        nodes.push(el("h2", "group", day === today() ? "Kapanan Hesaplar" : "Kapanan Hesaplar · " + formatDay(day)));
+        if (bills.length) nodes.push(...bills.map(list => closedPanel(list, activeTables.has(tableName(list[0])) || openTables.has(tableName(list[0])))));
+        else nodes.push(el("div", "card muted", loading ? "Yükleniyor…" : "Bu günde kapanan hesap yok."));
+      } else nodes.push(...floor("active"));
+
+      $("ordersList").replaceChildren(...nodes);
+      fitFloor();
+      renderDetail();
+      renderPay();
+      renderPrep();
+      updateTitle();
+      $("prepBtn").hidden = section !== "orders";
+      $("cardsBtn").hidden = section !== "manage";
+    }
+
+    function formatDay(day) {
+      return new Date(day + "T12:00:00+03:00").toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" });
+    }
+
+    let lastMinute = -1;
+    window.addEventListener("resize", () => fitFloor());
+
+    function tick() {
+      const now = new Date();
+      $("todayDate").textContent = now.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric", weekday: "long" });
+      $("clock").textContent = now.toLocaleTimeString("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" });
+      // Gece yarısı geçtiyse yeni günün listesine geç
+      if (userId && !pickedDay && loadedDay && loadedDay !== today()) { loadedDay = null; render(); refreshOrders(); }
+      // Bekleme süreleri dakikada bir yenilensin
+      const minute = now.getMinutes();
+      if (userId && loadedDay && minute !== lastMinute) { lastMinute = minute; render(); renderCalls(); remindLate(); }
+    }
+
+    function pickDay(day) {
+      pickedDay = day && day < today() ? day : null;
+      render();
+      refreshOrders();
+    }
+
+    // ---- Takvim (siparişler ve rapor ekranı aynı bileşeni kullanır) ----
+    function createCalendar(root, getDay, onPick) {
+      let year = 0, month = 0; // month: 0-11
+
+      const button = el("button", "calBtn");
+      button.type = "button";
+      button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Tarih seç';
+
+      const navButton = (cls, label, text) => {
+        const b = el("button", cls, text);
+        b.type = "button";
+        if (label) b.setAttribute("aria-label", label);
+        return b;
+      };
+      const popup = el("div", "card calendar");
+      const head = el("div", "row"), title = el("strong", "calTitle"), grid = el("div", "calGrid");
+      const prev = navButton("btn-ghost calNav prevMonth", "Önceki ay", "‹");
+      const next = navButton("btn-ghost calNav nextMonth", "Sonraki ay", "›");
+      const todayButton = navButton("btn-ghost calToday", "", "Bugün");
+      head.append(prev, title, next);
+      popup.append(head, grid, todayButton);
+      root.replaceChildren(button, popup);
+
+      function close() {
+        popup.hidden = true;
+        button.setAttribute("aria-expanded", "false");
+      }
+
+      function draw() {
+        const now = today(), selected = getDay();
+        const prefix = `${year}-${String(month + 1).padStart(2, "0")}`;
+        title.textContent = new Date(Date.UTC(year, month, 1)).toLocaleDateString("tr-TR", { timeZone: "UTC", month: "long", year: "numeric" });
+        const cells = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map(d => el("span", "", d));
+        const blanks = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7; // hafta pazartesi başlar
+        for (let i = 0; i < blanks; i++) cells.push(el("span"));
+        const count = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+        for (let d = 1; d <= count; d++) {
+          const key = `${prefix}-${String(d).padStart(2, "0")}`;
+          const day = navButton((key === now ? "today " : "") + (key === selected ? "selected" : ""), "", String(d));
+          day.dataset.day = key;
+          day.disabled = key > now; // gelecek günler seçilemez
+          day.addEventListener("click", () => { close(); onPick(key); });
+          cells.push(day);
+        }
+        grid.replaceChildren(...cells);
+        next.disabled = prefix >= now.slice(0, 7);
+      }
+
+      function changeMonth(delta) {
+        const date = new Date(Date.UTC(year, month + delta, 1));
+        year = date.getUTCFullYear(); month = date.getUTCMonth();
+        draw();
+      }
+
+      button.addEventListener("click", () => {
+        if (!popup.hidden) return close();
+        const [y, m] = getDay().split("-").map(Number);
+        year = y; month = m - 1;
+        draw();
+        popup.hidden = false;
+        button.setAttribute("aria-expanded", "true");
+      });
+      prev.addEventListener("click", () => changeMonth(-1));
+      next.addEventListener("click", () => changeMonth(1));
+      todayButton.addEventListener("click", () => { close(); onPick(today()); });
+      // Dışarı tıklayınca veya Esc ile kapanır
+      document.addEventListener("click", (e) => { if (!e.composedPath().includes(root)) close(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+      close();
+      return { close };
+    }
+
+    function closeCalendars() {
+      orderPicker?.close();
+      reportPicker?.close();
+    }
+
+    function showTab(tab) {
+      closeCalendars();
+      currentTab = tab;
+      render();
+      if (tab === "menu") loadMenu();
+      if (tab === "report") loadReport();
+    }
+
+    // Bölüm adreste tutulur: F5 aynı bölümde kalır, telefonun geri tuşu ana ekrana döner
+    function showSection() {
+      if (pickedDay) pickDay(null); // bölüme her girişte bugün gösterilir
+      document.body.dataset.view = section = location.hash === "#siparisler" ? "orders" : location.hash === "#yonetim" ? "manage" : "home";
+      $("home").hidden = section !== "home";
+      $("backBtn").hidden = section === "home";
+      $("nowBlock").hidden = false;
+      $("tabs").hidden = section === "home";
+      $("app").hidden = section === "home";
+      if (section === "orders") showTab("active");
+      else if (section === "manage") showTab("menu");
+      else render();
+      window.scrollTo(0, 0);
+    }
+
+    function goHome() {
+      history.replaceState(null, "", location.pathname + location.search);
+      showSection();
+    }
+
+    function smallButton(label, className, onClick) {
+      const button = el("button", className, label);
+      button.type = "button";
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try { await onClick(); }
+        catch (error) { console.error(error); notify("İşlem yapılamadı: " + errText(error)); }
+        finally { button.disabled = false; }
+      });
+      return button;
+    }
+
+    // Güncelleme/silme sonucunda kayıt dönmediyse yetki yok demektir
+    function ensure({ data, error }) {
+      if (error) throw error;
+      if (!data.length) throw new Error("Kayıt değişmedi (yetki yok veya silinmiş)");
+    }
+
+    // ---- Menü yönetimi ----
+    async function loadMenu() {
+      const { data, error } = await sb.from("menu_items").select("*").order("sort");
+      if (error) return $("menuList").replaceChildren(el("div", "card muted", "Menü okunamadı: " + errText(error)));
+      menuData = data;
+      renderMenuAdmin();
+    }
+
+    // Büyük/küçük harf ve Türkçe karakter farkı gözetmeden arama
+    const plain = (text) => String(text).toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    function clearSearch() {
+      menuQuery = "";
+      $("menuSearch").value = "";
+    }
+
+    function renderMenuAdmin() {
+      const names = [...new Set(menuData.map(m => m.category))];
+      if (!names.includes(menuCategory)) menuCategory = names[0] ?? null;
+      $("categoryList").replaceChildren(...names.map(n => new Option(n, n)));
+      const words = plain(menuQuery).split(/\s+/).filter(Boolean);
+      $("menuCategories").replaceChildren(...names.map(name => {
+        const button = el("button", !words.length && name === menuCategory ? "active" : "", name);
+        button.type = "button";
+        button.addEventListener("click", () => { menuCategory = name; clearSearch(); renderMenuAdmin(); });
+        return button;
+      }));
+
+      // Aramada tüm başlıklara bakılır
+      const visible = menuData.filter(m => words.length
+        ? words.every(w => plain(`${m.name} ${m.category} ${m.ingredients}`).includes(w))
+        : m.category === menuCategory);
+      $("menuList").replaceChildren(...visible.map(m => {
+        const card = el("div", "card" + (m.sold_out ? " soldOut" : ""));
+        const head = el("div", "row");
+        head.append(el("strong", "", m.name),
+          el("span", "pill", money(m.price)));
+        const actions = el("div", "row actions");
+        actions.append(
+          smallButton("Düzenle", "btn-ghost", () => editItem(m)),
+          smallButton(m.sold_out ? "Satışa aç" : "Tükendi", m.sold_out ? "btn-ok" : "btn-ghost", async () => {
+            ensure(await sb.from("menu_items").update({ sold_out: !m.sold_out }).eq("id", m.id).select("id"));
+            await loadMenu();
+          }),
+          smallButton("Sil", "btn-ghost", async () => {
+            if (!await ask({ title: m.name + " menüden silinsin mi?", ok: "Sil", danger: true })) return;
+            ensure(await sb.from("menu_items").delete().eq("id", m.id).select("id"));
+            if (editingId === m.id) editItem(null);
+            await loadMenu();
+          }));
+        card.append(head);
+        if (m.sold_out) card.append(el("span", "soldTag", "Tükendi"));
+        card.append(el("div", "muted", m.ingredients), actions);
+        return card;
+      }));
+      if (!visible.length && menuData.length) $("menuList").replaceChildren(el("div", "card muted", "Aramanızla eşleşen ürün yok."));
+    }
+
+    function showForm(open) {
+      $("itemForm").hidden = !open;
+      $("newItemBtn").setAttribute("aria-expanded", String(open));
+    }
+
+    // item verilirse düzenleme için açar; null ise formu temizleyip kapatır
+    function editItem(item) {
+      editingId = item?.id ?? null;
+      $("itemName").value = item?.name ?? "";
+      $("itemPrice").value = item?.price ?? "";
+      $("itemCategory").value = item?.category ?? "";
+      $("itemIngredients").value = item?.ingredients ?? "";
+      $("formTitle").textContent = item ? "Ürünü düzenle: " + item.name : "Yeni ürün ekle";
+      showForm(Boolean(item));
+      if (item) window.scrollTo(0, 0);
+    }
+
+    function toggleNewItem() {
+      const open = $("itemForm").hidden;
+      editItem(null);
+      if (open) { showForm(true); $("itemCategory").focus(); }
+    }
+
+    async function saveItem(event) {
+      event.preventDefault();
+      const row = {
+        category: $("itemCategory").value.trim(),
+        name: $("itemName").value.trim(),
+        price: Number($("itemPrice").value),
+        ingredients: $("itemIngredients").value.trim(),
+      };
+      const valid = (n) => Number.isInteger(n) && n >= 0;
+      if (!row.category || !row.name || $("itemPrice").value === "" || !valid(row.price))
+        return notify("Başlık, ürün adı ve tam sayı fiyat gir.");
+      $("saveItemBtn").disabled = true;
+      try {
+        const table = sb.from("menu_items");
+        ensure(await (editingId
+          ? table.update(row).eq("id", editingId).select("id")
+          : table.insert({ id: "urun-" + Date.now().toString(36), sort: Math.max(0, ...menuData.map(m => m.sort)) + 1, ...row }).select("id")));
+        editItem(null);
+        menuCategory = row.category;
+        clearSearch();
+        await loadMenu();
+      } catch (error) {
+        console.error(error);
+        notify("Kaydedilemedi: " + errText(error));
+      } finally {
+        $("saveItemBtn").disabled = false;
+      }
+    }
+
+    // ---- Gün sonu raporu ----
+    function today() {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+    }
+
+    async function loadReport() {
+      const day = reportPicked || today();
+      $("reportDayLabel").textContent = day === today() ? "Bugün" : formatDay(day);
+      exportRows = null;
+      $("exportBtn").hidden = true;
+      loadRatings(day);
+      loadInsights(day);
+      const { data, error } = await sb.rpc("daily_report", { p_day: day });
+      if (day !== (reportPicked || today())) return; // bu arada başka gün seçildi
+      if (error) return $("reportBody").replaceChildren(el("div", "card muted", "Rapor alınamadı: " + errText(error)));
+      const start = new Date(day + "T00:00:00+03:00");
+      const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+      const taken = await sb.from("payments").select("*").order("created_at", { ascending: false })
+        .gte("created_at", start.toISOString()).lt("created_at", end.toISOString()).limit(5000);
+      if (day !== (reportPicked || today())) return;
+      if (taken.error) return $("reportBody").replaceChildren(el("div", "card muted", "Ödemeler okunamadı: " + errText(taken.error)));
+      exportRows = { day, list: taken.data };
+      $("exportBtn").hidden = !taken.data.length;
+      const of = method => amountSum(taken.data.filter(p => p.method === method));
+      const summary = el("div", "card summary");
+      const split = el("div", "stats split");
+      for (const [label, value] of [["Nakit", of("cash")], ["Kart", of("card")]]) {
+        const stat = el("div", "stat");
+        stat.append(el("span", "", label), el("b", "", money(value)));
+        split.append(stat);
+      }
+      summary.append(el("div", "muted", "Toplam ciro"), el("div", "big", money(amountSum(taken.data))), split);
+      if (of("unknown")) summary.append(el("div", "muted", `Toplamın ${money(of("unknown"))} tutarındaki kısmının ödeme türü kayıtlı değil (güncelleme öncesi).`));
+      summary.append(
+        el("div", "", `Teslim edilen sipariş: ${data.delivered}`),
+        el("div", "muted", `Bekleyen: ${data.waiting} sipariş · ${money(data.pending)}`));
+      const top = el("div", "card");
+      top.append(el("strong", "topTitle", "En çok satanlar"));
+      if (!data.top.length) top.append(el("div", "muted topTitle", "Bu gün teslim edilen sipariş yok."));
+      data.top.forEach((t, i) => {
+        const row = el("div", "topRow");
+        row.style.setProperty("--share", `${Math.round(100 * t.qty / (Math.max(...data.top.map(x => x.qty)) || 1))}%`);
+        row.append(el("span", "rank", String(i + 1)), el("span", "topName", t.name), el("span", "topQty", t.qty + " adet"));
+        top.append(row);
+      });
+      $("reportBody").replaceChildren(summary, top);
+    }
+
+    // ---- Akıllı öneriler: satış verisinden kurallarla hesaplanır ----
+    async function loadInsights(day) {
+      const DAY = 86400000, start = new Date(day + "T00:00:00+03:00").getTime();
+      const rows = [];
+      for (let i = 0; i < 20000; i += 1000) {
+        const { data, error } = await sb.from("orders").select("items,total,created_at").eq("status", "done")
+          .gte("created_at", new Date(start - 28 * DAY).toISOString()).lt("created_at", new Date(start + DAY).toISOString())
+          .order("created_at").range(i, i + 999);
+        if (error) return $("insightBody").replaceChildren(el("div", "card muted", "Öneriler alınamadı: " + errText(error)));
+        rows.push(...data);
+        if (data.length < 1000) break;
+      }
+      const menu = await sb.from("menu_items").select("name,sold_out");
+      if (day !== (reportPicked || today())) return;
+
+      const ago = o => Math.ceil((start - new Date(o.created_at)) / DAY); // 0 = seçili gün
+      const byDay = groupBy(rows, o => Math.max(0, ago(o)));
+      const qtys = list => {
+        const map = new Map();
+        for (const o of list) for (const i of itemsOf(o)) map.set(i.name, (map.get(i.name) || 0) + (Number(i.qty) || 0));
+        return map;
+      };
+      const top = map => [...map].sort((a, b) => b[1] - a[1]);
+      const now = byDay.get(0) ?? [];
+      const tips = [];
+      const tip = (title, text) => tips.push([title, text]);
+
+      const elapsed = day === today() ? Date.now() - start : DAY;
+      const lastWeek = (byDay.get(7) ?? []).filter(o => new Date(o.created_at) - (start - 7 * DAY) <= elapsed);
+      if (sumOf(lastWeek)) {
+        const diff = Math.round((sumOf(now) / sumOf(lastWeek) - 1) * 100);
+        tip("Genel gidişat", `Satış ${money(sumOf(now))}. Geçen haftanın aynı gününe göre ${day === today() ? "(aynı saate kadar) " : ""}%${Math.abs(diff)} ${diff >= 0 ? "yukarıda" : "aşağıda"}.`);
+      }
+      if (now.length) {
+        const hours = groupBy(now, o => new Date(o.created_at).toLocaleTimeString("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit" }).slice(0, 2));
+        const [hour, list] = [...hours].sort((a, b) => b[1].length - a[1].length)[0];
+        tip("Yoğun saat", `En çok sipariş ${hour}:00 – ${hour}:59 arasında geldi (${list.length} sipariş). Bu saatte personeli güçlü tut.`);
+      }
+
+      const pairs = new Map();
+      for (const o of rows) {
+        const names = [...new Set(itemsOf(o).map(i => i.name))].sort();
+        names.forEach((a, i) => names.slice(i + 1).forEach(b => pairs.set(`${a} + ${b}`, (pairs.get(`${a} + ${b}`) || 0) + 1)));
+      }
+      const pair = top(pairs)[0];
+      if (pair && pair[1] > 1) tip("Birlikte satılanlar", `${pair[0]} (${pair[1]} siparişte). Menü yapabilir ya da garson olarak önerebilirsin.`);
+
+      const week = qtys(rows.filter(o => ago(o) < 7));
+      // Siparişlerdeki "(Sıcak)/(Buzlu)" eki menü adında yok
+      const sold = new Set([...week.keys()].map(n => String(n).replace(/ \((Sıcak|Buzlu)\)$/, "")));
+      const slow = (menu.data ?? []).filter(m => !m.sold_out && !sold.has(m.name)).map(m => m.name);
+      if (week.size && slow.length) tip("Satmayanlar", `Son 7 günde hiç satılmadı: ${slow.slice(0, 5).join(", ")}${slow.length > 5 ? ` ve ${slow.length - 5} ürün daha` : ""}. Kampanya ya da menüden çıkarmayı düşün.`);
+
+      // Ertesi gün: son 4 haftanın aynı günlerinin ortalaması
+      const same = [6, 13, 20, 27].map(n => byDay.get(n)).filter(Boolean);
+      const next = new Date(start + DAY).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", weekday: "long" });
+      if (same.length) {
+        const all = same.flat();
+        const prep = top(qtys(all)).slice(0, 4).map(([name, q]) => `${Math.ceil(q / same.length)} ${name}`).join(", ");
+        tip(`Ertesi gün tahmini (${next})`, `Yaklaşık ${money(Math.round(sumOf(all) / same.length))} satış beklenir. Hazırlık önerisi: ${prep}. (${same.length} haftalık veriye göre)`);
+      } else tip(`Ertesi gün tahmini (${next})`, "Tahmin için en az bir haftalık satış verisi gerekiyor.");
+
+      const card = el("div", "card");
+      const grid = el("div", "tips");
+      for (const [title, text] of tips) {
+        const box = el("div", "tip");
+        box.append(el("strong", "", title), el("span", "", text));
+        grid.append(box);
+      }
+      card.append(el("strong", "topTitle", "Akıllı öneriler"), grid);
+      $("insightBody").replaceChildren(card);
+    }
+
+    // ---- Tema (her cihaz kendi seçimini hatırlar) ----
+    const THEMES = { gece: "Gece", kahve: "Kahveci", bahce: "Bahçe", deniz: "Sahil", bistro: "Bistro", krem: "Pastane" };
+    let theme = "gece";
+    function setTheme(name) {
+      theme = THEMES[name] ? name : "gece";
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--rail").trim();
+      try { localStorage.setItem("garsonTheme", theme); } catch {}
+    }
+    try { setTheme(localStorage.getItem("garsonTheme")); } catch {}
+
+    function themeDialog() {
+      const overlay = el("div", "overlay"), box = el("div", "modal"), grid = el("div", "themeGrid");
+      for (const [key, label] of Object.entries(THEMES)) {
+        const swatch = button(label, key === theme ? "active" : "", node => {
+          setTheme(key);
+          grid.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === node));
+        });
+        swatch.dataset.theme = key; // düğme kendi temasının renkleriyle çizilir
+        grid.append(swatch);
+      }
+      box.append(el("h3", "", "Mekân teması"), grid, button("Tamam", "btn-ok closeDetail", () => overlay.remove()));
+      overlay.append(box);
+      overlay.addEventListener("click", e => { if (e.target === overlay) overlay.remove(); });
+      document.body.append(overlay);
+    }
+
+    async function loadRatings(day) {
+      const start = new Date(day + "T00:00:00+03:00");
+      const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+      const { data, error } = await sb.from("ratings").select("*").gte("created_at", start.toISOString()).lt("created_at", end.toISOString()).order("created_at", { ascending: false }).limit(200);
+      if (day !== (reportPicked || today())) return;
+      const card = el("div", "card");
+      card.append(el("strong", "topTitle", "Müşteri değerlendirmeleri"));
+      if (error) card.append(el("div", "muted topTitle", "Okunamadı: " + errText(error)));
+      else if (!data.length) card.append(el("div", "muted topTitle", "Bu gün değerlendirme yok."));
+      else {
+        const average = data.reduce((sum, r) => sum + r.stars, 0) / data.length;
+        card.append(el("div", "topTitle", `Ortalama ${average.toFixed(1)} / 5 · ${data.length} değerlendirme`));
+        data.forEach(r => {
+          const row = el("div", "rating");
+          row.append(el("strong", "ratingStars", "★".repeat(r.stars) + "☆".repeat(5 - r.stars)), el("span", "muted", formatTime(r.created_at)));
+          if (r.comment) row.append(el("div", "ratingText", r.comment));
+          card.append(row);
+        });
+      }
+      $("ratingBody").replaceChildren(card);
+    }
+
+    function pickReportDay(day) {
+      reportPicked = day < today() ? day : null;
+      loadReport();
+    }
+
+    function refreshAll() {
+      refreshOrders();
+      if (currentTab === "report") loadReport();
+      if (currentTab === "menu") loadMenu();
+    }
+
+    function start(id) {
+      if (userId === id) return;
+      stop();
+      userId = id;
+      $("login").hidden = $("loginForm").hidden = true;
+      $("toolbar").hidden = false;
+      liveChannel = sb.channel("root-orders-live")
+        // Her değişiklikte listeyi veritabanından yeniden oku: tek doğru kaynak orası.
+        .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, refreshOrders)
+        .on("postgres_changes", { event: "*", schema: "public", table: "payments" }, refreshOrders)
+        .subscribe((state) => {
+          if (state === "SUBSCRIBED") refreshOrders();
+          else if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") setStatusLine("Canlı bağlantı koptu · 20 sn'de bir yoklanıyor");
+        });
+      pollTimer = setInterval(refreshOrders, 20000);
+      showSection();
+      refreshOrders();
+      keepAwake();
+    }
+
+    function stop() {
+      if (liveChannel) sb.removeChannel(liveChannel);
+      if (callChannel) sb.removeChannel(callChannel);
+      callChannel = null; calls = []; knownCalls = null; prepOpen = false; exportRows = null; hideUndo(); $("calls").hidden = true;
+      wakeLock?.release().catch(() => {}); wakeLock = null;
+      clearInterval(pollTimer);
+      document.querySelectorAll(".overlay").forEach(x => x.remove()); detailTable = null;
+      liveChannel = null; userId = null; knownIds = null; orders = []; payments = []; payState = null; pickedDay = null; loadedDay = null; reportPicked = null; closeCalendars();
+      $("menuList").replaceChildren();
+      $("menuCategories").replaceChildren();
+      menuData = [];
+      clearSearch();
+      $("reportBody").replaceChildren(); $("insightBody").replaceChildren();
+      $("ratingBody").replaceChildren();
+      editItem(null);
+      $("app").hidden = true;
+      $("orderPicker").hidden = true;
+      $("reportPicker").hidden = true;
+      $("home").hidden = true;
+      $("backBtn").hidden = true;
+      $("nowBlock").hidden = true;
+      $("ordersList").replaceChildren();
+      $("toolbar").hidden = true;
+      $("tabs").hidden = true;
+      currentTab = "active";
+      updateTitle();
+    }
+
+    const MAIL_KEY = "capullo-mail";
+    const readMail = () => { try { return localStorage.getItem(MAIL_KEY) || ""; } catch { return ""; } };
+    const saveMail = mail => { try { mail ? localStorage.setItem(MAIL_KEY, mail) : localStorage.removeItem(MAIL_KEY); } catch {} };
+
+    // Bu cihazda daha önce girildiyse yalnızca şifre sorulur
+    function showLogin() {
+      const mail = readMail();
+      $("email").value = mail;
+      $("email").hidden = $("emailField").hidden = !!mail;
+      $("email").required = !mail;
+      $("otherUser").hidden = !mail;
+      $("login").hidden = $("loginForm").hidden = false;
+      document.body.dataset.view = "login";
+    }
+
+    function init() {
+      if (!window.supabase) {
+        setStatusLine("Supabase kütüphanesi yüklenemedi. İnterneti kontrol edip sayfayı yenile.");
+        return;
+      }
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      // Oturum tarayıcıda saklanır; F5 sonrası otomatik devam eder.
+      sb.auth.onAuthStateChange((_event, session) => {
+        // Supabase çağrıları bu geri çağrının dışında yapılmalı (kilitlenmeyi önler).
+        setTimeout(() => {
+          if (session) { if (session.user.email) saveMail(session.user.email); start(session.user.id); }
+          else { stop(); showLogin(); setStatusLine("Giriş gerekli"); }
+        }, 0);
+      });
+
+      $("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        enableAudio();
+        setStatusLine("Giriş yapılıyor…");
+        try {
+          const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+          if (error) throw error;
+          $("password").value = "";
+        } catch (error) {
+          console.error(error);
+          setStatusLine("Giriş başarısız: " + errText(error));
+        }
+      });
+      $("otherUser").addEventListener("click", () => { saveMail(""); showLogin(); $("email").focus(); });
+      $("themeBtn").addEventListener("click", themeDialog);
+      $("logoutBtn").addEventListener("click", () => { history.replaceState(null, "", location.pathname + location.search); sb.auth.signOut(); });
+      $("goOrders").addEventListener("click", () => { location.hash = "siparisler"; });
+      $("goManage").addEventListener("click", () => { location.hash = "yonetim"; });
+      $("backBtn").addEventListener("click", goHome);
+      window.addEventListener("hashchange", () => { if (userId) showSection(); });
+      $("refreshBtn").addEventListener("click", refreshAll);
+      $("prepBtn").addEventListener("click", () => { prepOpen = true; renderPrep(); });
+      $("cardsBtn").addEventListener("click", cardsDialog);
+      $("soundBtn").addEventListener("click", toggleSound);
+      $("exportBtn").addEventListener("click", exportReport);
+      renderSound();
+      $("tabActive").addEventListener("click", () => showTab("active"));
+      $("tabDone").addEventListener("click", () => showTab("done"));
+      $("tabMenu").addEventListener("click", () => showTab("menu"));
+      $("tabReport").addEventListener("click", () => showTab("report"));
+      $("itemForm").addEventListener("submit", saveItem);
+      $("newItemBtn").addEventListener("click", toggleNewItem);
+      $("menuSearch").addEventListener("input", () => { menuQuery = $("menuSearch").value.trim(); renderMenuAdmin(); });
+      $("cancelEditBtn").addEventListener("click", () => editItem(null));
+      orderPicker = createCalendar($("orderPicker"), () => pickedDay || today(), pickDay);
+      reportPicker = createCalendar($("reportPicker"), () => reportPicked || today(), pickReportDay);
+      tick();
+      setInterval(tick, 1000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) { refreshAll(); keepAwake(); } });
+    }
+
+    init();
+  </script>
+  <script>
+    // Değişen sayılar eski değerden yenisine akarak geçer
+    (() => {
+      const TARGETS = ".amount, .big, .total strong, .pill, .picks, .lineTotal, .stat b, .price, .items .qty, .topQty, .topTitle, .when, .seatBody .note, .summary > div, #activeBadge, #tabs .count, #homeOrdersInfo, #clock";
+      const NUM = /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?/g; // 7 · 4.5 · 12.450 · 1.250,50
+      const GROUPED = /^\d{1,3}(?:\.\d{3})+/;
+      const parse = s => Number((GROUPED.test(s) ? s.replaceAll(".", "") : s).replace(",", "."));
+      const last = new Map();
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+      // Ekran yeniden çizilse de aynı sayıyı tanımak için: bölüm + masa + ürün + metnin kalıbı
+      function keyOf(node, text) {
+        const row = node.closest("li, .payLine, .topRow, .total, .stat");
+        const name = row?.querySelector(".name, .payName")?.firstChild?.textContent ?? row?.querySelector(".topName")?.textContent ?? row?.firstChild?.firstChild?.textContent;
+        const table = node.closest("[data-table]")?.dataset.table ?? node.closest(".order, .modal")?.querySelector(".head strong, h3")?.textContent;
+        return [node.closest("[id]")?.id, table, name?.replace(/Tanesi.*/, ""), node.className.replace("tick", "").replace("late", "").trim(),
+          node.matches(".when") ? text.match(/\d\d:\d\d/)?.[0] : "", text.replace(NUM, "#")].join("|");
+      }
+
+      function animate(node, from, text) {
+        const start = performance.now();
+        const step = now => {
+          if (node.textContent !== node._shown) return; // bu arada ekran yeni değer yazdı
+          const t = Math.max(0, Math.min(1, (now - start) / 600)), ease = 1 - (1 - t) ** 3;
+          let i = 0;
+          node.textContent = node._shown = text.replace(NUM, to => {
+            const source = from[i++], a = parse(source), b = parse(to), value = a + (b - a) * ease;
+            if (t === 1 || a === b) return to;
+            if (/^\d+\.\d{1,2}$/.test(to)) return value.toFixed(to.split(".")[1].length);
+            return GROUPED.test(to) || GROUPED.test(source) ? Math.round(value).toLocaleString("tr-TR") : String(Math.round(value));
+          });
+          if (t < 1) requestAnimationFrame(step);
+        };
+        let i = 0;
+        node.textContent = node._shown = text.replace(NUM, () => from[i++]);
+        requestAnimationFrame(step);
+      }
+
+      function scan() {
+        const seen = new Map();
+        for (const node of document.querySelectorAll(TARGETS)) {
+          if (node.childElementCount) continue;
+          const fresh = node.textContent !== node._shown;
+          const text = fresh ? node.textContent : node._target;
+          const nums = text?.match(NUM);
+          if (!nums) continue;
+          let key = keyOf(node, text);
+          const n = seen.get(key) ?? 0;
+          seen.set(key, n + 1);
+          key += "|" + n;
+          if (!fresh) continue;
+          const old = last.get(key);
+          last.set(key, nums);
+          node._shown = node._target = text;
+          if (!old || old.join() === nums.join() || still.matches) continue;
+          const i = nums.findIndex((v, k) => v !== old[k]);
+          const from = node.id === "clock" || parse(nums[i]) > parse(old[i]) ? ".6em" : "-.6em";
+          if (!node.closest("#pay")) node.animate([{ opacity: 0, transform: `translateY(${from}) scale(1.25)` }, { opacity: 1, transform: "none" }], { duration: 400, easing: "ease-out" });
+          if (node.id !== "clock") animate(node, [...old], text);
+        }
+      }
+
+      new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, characterData: true });
+    })();
+  </script>
+  <script>
+    // Tarayıcı izin verdiğinde "Uygulamayı Yükle" butonunu gösterir
+    (() => {
+      const btn = document.getElementById("installBtn");
+      let prompt = null;
+      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); prompt = e; btn.hidden = false; });
+      addEventListener("appinstalled", () => { btn.hidden = true; });
+      btn.addEventListener("click", async () => {
+        if (!prompt) return;
+        btn.hidden = true;
+        await prompt.prompt();
+        prompt = null;
+      });
+    })();
+  </script>
+</body>
+</html>
